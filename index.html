@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lukas Sanchez Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an editorial, type-led site in pages. The name is the hero, set across the full width.
+   One colour carries the identity: arc-flash blue, used for the page-change curtain, links and the qualification line.
+   Pages: home, path, projects index + three case studies, career plan, documents, contact. */
+:root {
+  --paper: #F6F6F4;
+  --ink: #101114;
+  --grey: #6A6E75;
+  --rule: #DEDED9;
+  --arc: #2B47F5;
+  --arc-soft: #E6E9FE;
+  --display: 'Bricolage Grotesque', 'Arial Narrow', Arial, sans-serif;
+  --body: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--paper); }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--arc); outline-offset: 4px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: .95; letter-spacing: -.02em; text-wrap: balance; }
+p { max-width: 62ch; }
+.gut { padding-left: clamp(18px, 4vw, 56px); padding-right: clamp(18px, 4vw, 56px); }
+html[data-lang="en"] [lang="fr"]:not(html) { display: none !important; }
+html[data-lang="fr"] [lang="en"]:not(html) { display: none !important; }
+
+/* ---------- header ---------- */
+.head { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; height: 72px; }
+.head .mark { font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+.head .right { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+.head .now { color: var(--grey); }
+.menu-btn { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.menu-btn i { width: 26px; height: 10px; position: relative; display: inline-block; }
+.menu-btn i::before, .menu-btn i::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: transform .35s; }
+.menu-btn i::before { top: 0; } .menu-btn i::after { bottom: 0; }
+body.menu-open .menu-btn i::before { transform: translateY(4px) rotate(45deg); }
+body.menu-open .menu-btn i::after { transform: translateY(-4px) rotate(-45deg); }
+body.menu-open .head { color: var(--paper); }
+body.menu-open .head .now { color: #9EA3AB; }
+
+/* ---------- full-screen menu ---------- */
+.overlay { position: fixed; inset: 0; z-index: 25; background: var(--ink); color: var(--paper); display: grid; grid-template-columns: 1.4fr .6fr; gap: 40px; align-items: end; padding-top: 96px; padding-bottom: 40px; overflow-y: auto; overscroll-behavior: contain; clip-path: inset(0 0 100% 0); transition: clip-path .6s cubic-bezier(.7,0,.2,1); visibility: hidden; }
+body.menu-open .overlay { clip-path: inset(0 0 0 0); visibility: visible; }
+.overlay nav { display: grid; }
+.overlay nav a { font-family: var(--display); font-weight: 600; font-size: clamp(34px, min(7.4vw, 9.6vh), 104px); line-height: 1.04; letter-spacing: -.03em; color: #8F949C; transition: color .25s; width: max-content; max-width: 100%; }
+.overlay nav a:hover, .overlay nav a[aria-current="page"] { color: var(--paper); }
+.overlay .side { display: grid; gap: 28px; font-size: 16px; color: #A9AEB5; }
+.overlay .side b { display: block; color: var(--paper); font-weight: 500; }
+.lang { display: inline-flex; gap: 14px; }
+.lang button { color: #7D828A; font-weight: 600; }
+.lang button[aria-pressed="true"] { color: var(--paper); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--arc); text-decoration-thickness: 2px; }
+
+/* ---------- curtain (page change) ---------- */
+.curtain { position: fixed; inset: 0; z-index: 40; background: var(--arc); color: var(--paper); display: grid; place-items: center; transform: translateY(100%); pointer-events: none; visibility: hidden; }
+.curtain span { font-family: var(--display); font-weight: 700; font-size: clamp(56px, 10vw, 150px); letter-spacing: -.03em; }
+
+/* ---------- pages ---------- */
+.page { display: none; padding-top: 140px; padding-bottom: 120px; min-height: 100vh; }
+.page.on { display: block; }
+.lead { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.32; letter-spacing: -.005em; max-width: 34ch; }
+.small { font-size: 15px; color: var(--grey); }
+.ptitle { font-size: clamp(64px, 11vw, 168px); letter-spacing: -.045em; font-weight: 700; margin-bottom: 40px; }
+.rule { border: 0; border-top: 1px solid var(--rule); }
+.btn-line { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 17px; border-bottom: 2px solid var(--ink); padding-bottom: 4px; transition: color .25s, border-color .25s; }
+.btn-line:hover { color: var(--arc); border-color: var(--arc); }
+.btn-line svg { width: 18px; height: 18px; transition: transform .3s; }
+.btn-line:hover svg { transform: translateX(4px); }
+
+/* ---------- home ---------- */
+.hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 18px; }
+.name { font-size: clamp(72px, 15.6vw, 280px); font-weight: 700; font-stretch: 82%; line-height: .86; letter-spacing: -.03em; white-space: nowrap; }
+.name .line { display: block; overflow: hidden; padding-bottom: .04em; }
+.name .line span { display: block; animation: rise 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.name .line:nth-child(2) span { animation-delay: .12s; }
+@keyframes rise { from { transform: translateY(102%); } to { transform: none; } }
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(28px, 5vw, 80px); margin-top: 56px; align-items: start; }
+.portrait { aspect-ratio: 4 / 5; background: #E4E5E1; position: relative; overflow: hidden; animation: unveil 1.2s cubic-bezier(.7,0,.2,1) .35s both; }
+@keyframes unveil { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.portrait .ph { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 120px; font-weight: 800; color: #D0D2CD; letter-spacing: -.05em; }
+.portrait small { position: absolute; left: 16px; bottom: 14px; font-size: 13px; color: var(--grey); }
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.portrait.has-photo { aspect-ratio: 2 / 3; width: 100%; max-width: 340px; justify-self: end; background: #D9DAD6; }
+@media (max-width: 900px) { .portrait.has-photo { justify-self: start; max-width: 280px; } }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 44px; border-top: 1px solid var(--ink); }
+.facts div { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--rule); }
+.facts strong { display: block; font-family: var(--display); font-weight: 700; font-size: 44px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.facts span { font-size: 15px; color: var(--grey); }
+
+.marquee { margin: 120px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); overflow: hidden; white-space: nowrap; }
+.marquee .track { display: inline-flex; animation: slide 38s linear infinite; }
+.marquee span { font-family: var(--display); font-size: clamp(40px, 6vw, 84px); font-weight: 600; letter-spacing: -.03em; padding: 14px 0; }
+.marquee span em { font-style: normal; color: var(--arc); padding: 0 .45em; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.climb { margin-top: 120px; display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(28px, 5vw, 80px); align-items: end; }
+.climb h2 { font-size: clamp(44px, 6vw, 92px); letter-spacing: -.04em; }
+.climb p { margin-top: 18px; color: var(--grey); }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .draw { stroke-dasharray: 1600; stroke-dashoffset: 0; animation: draw 2s cubic-bezier(.4,0,.2,1) .4s both; }
+@keyframes draw { from { stroke-dashoffset: 1600; } to { stroke-dashoffset: 0; } }
+
+.work-head { margin-top: 140px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.work-head h2 { font-size: clamp(44px, 6vw, 92px); letter-spacing: -.04em; }
+.index { border-top: 1px solid var(--ink); }
+.row { display: grid; grid-template-columns: 110px 1fr 1fr 40px; gap: 24px; align-items: center; padding: 30px 0; border-bottom: 1px solid var(--rule); position: relative; transition: padding .4s cubic-bezier(.2,.8,.2,1), color .3s; }
+.row .yr { font-size: 15px; color: var(--grey); font-variant-numeric: tabular-nums; }
+.row h3 { font-size: clamp(30px, 3.6vw, 52px); font-weight: 600; letter-spacing: -.03em; }
+.row .ctx { font-size: 16px; color: var(--grey); }
+.row svg { width: 28px; height: 28px; transition: transform .35s; }
+.row:hover { padding-left: 18px; color: var(--arc); }
+.row:hover svg { transform: rotate(-45deg); }
+
+.outro { margin-top: 160px; }
+.outro a { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(64px, 12vw, 190px); letter-spacing: -.05em; line-height: .9; transition: color .3s; }
+.outro a:hover { color: var(--arc); }
+
+/* ---------- path ---------- */
+.steps { border-top: 1px solid var(--ink); }
+.step { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(24px, 5vw, 80px); padding: 56px 0; border-bottom: 1px solid var(--rule); }
+.step .when { position: sticky; top: 110px; align-self: start; }
+.step .when b { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(56px, 8vw, 120px); letter-spacing: -.05em; line-height: .85; font-variant-numeric: tabular-nums; }
+.step .when span { display: block; margin-top: 14px; font-size: 15px; color: var(--grey); }
+.step.now .when b { color: var(--arc); }
+.step.later .when b { -webkit-text-stroke: 1.5px var(--ink); color: transparent; }
+.step h3 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -.025em; line-height: 1.05; margin-bottom: 10px; }
+.step .where { color: var(--grey); margin-bottom: 26px; }
+.jobs { display: grid; gap: 22px; }
+.jobs div { display: grid; grid-template-columns: 170px 1fr; gap: 20px; }
+.jobs b { font-weight: 600; font-size: 16px; }
+.jobs p { font-size: 16px; color: #3D4148; }
+
+/* ---------- case study ---------- */
+.back { display: inline-block; font-size: 15px; color: var(--grey); margin-bottom: 26px; }
+.back:hover { color: var(--arc); }
+.case-title { font-size: clamp(56px, 9vw, 140px); letter-spacing: -.045em; font-weight: 700; margin-bottom: 44px; max-width: 14ch; }
+.meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.meta div { padding: 16px 16px 16px 0; }
+.meta span { display: block; font-size: 13px; color: var(--grey); margin-bottom: 4px; }
+.meta b { font-weight: 500; font-size: 16px; }
+.visual { margin: 56px 0; aspect-ratio: 16 / 7; background: var(--arc); color: var(--paper); display: grid; place-items: center; position: relative; overflow: hidden; }
+.visual strong { font-family: var(--display); font-weight: 800; font-size: clamp(80px, 15vw, 240px); letter-spacing: -.06em; line-height: 1; }
+.visual small { position: absolute; left: 20px; bottom: 16px; font-size: 13px; color: #C9D0FF; }
+.visual.grey { background: #E4E5E1; color: var(--ink); }
+.visual.grey small { color: var(--grey); }
+.blocks { display: grid; gap: 0; }
+.block { display: grid; grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); gap: clamp(24px, 5vw, 80px); padding: 34px 0; border-top: 1px solid var(--rule); }
+.block h4 { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -.02em; }
+.block p, .block li { font-size: 19px; line-height: 1.5; }
+.block ul { list-style: none; display: grid; gap: 10px; }
+.block li { padding-left: 26px; position: relative; }
+.block li::before { content: ""; position: absolute; left: 0; top: .72em; width: 12px; height: 2px; background: var(--arc); }
+.next { margin-top: 80px; border-top: 1px solid var(--ink); padding-top: 22px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.next a { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 5vw, 72px); letter-spacing: -.04em; line-height: .95; transition: color .3s; }
+.next a:hover { color: var(--arc); }
+
+/* ---------- career ---------- */
+.plans { border-top: 1px solid var(--ink); }
+.plan { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); padding: 40px 0; border-bottom: 1px solid var(--rule); }
+.plan .ab { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: .8; letter-spacing: -.05em; color: #CDCFC9; }
+.plan.pick { background: var(--arc); color: var(--paper); border-bottom: 0; padding-left: 28px; padding-right: 28px; margin: 0 -28px; }
+.plan.pick .ab { color: var(--paper); }
+.plan h3 { font-size: clamp(30px, 3.4vw, 48px); font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.plan .tag { display: block; font-size: 15px; margin-bottom: 12px; color: var(--grey); }
+.plan.pick .tag { color: #D3D9FF; }
+.plan p { font-size: 17px; }
+.plan .why { margin-top: 12px; }
+.plan .drv { font-size: 15px; color: var(--grey); margin-top: 14px; }
+.plan.pick .drv { color: #D3D9FF; }
+.sub { font-size: clamp(40px, 5.5vw, 80px); letter-spacing: -.04em; margin: 130px 0 34px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 80px); }
+.route { border-top: 1px solid var(--ink); padding-top: 18px; }
+.route .tag { font-size: 15px; color: var(--arc); font-weight: 600; }
+.route h3 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; margin: 8px 0 12px; line-height: 1; }
+.route p { font-size: 17px; color: #3D4148; }
+.big-when { font-family: var(--display); font-weight: 800; font-size: clamp(64px, 10vw, 150px); letter-spacing: -.05em; line-height: .85; margin-bottom: 38px; }
+.big-when small { display: block; font-family: var(--body); font-size: 17px; font-weight: 400; letter-spacing: 0; color: var(--grey); margin-top: 12px; }
+.values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.values div { padding: 20px 16px 20px 0; border-bottom: 1px solid var(--rule); }
+.values b { font-family: var(--display); font-weight: 600; font-size: 30px; letter-spacing: -.03em; display: block; }
+.values span { font-size: 15px; color: var(--grey); }
+.refs { border-top: 1px solid var(--ink); counter-reset: r; }
+.refs li { list-style: none; counter-increment: r; display: grid; grid-template-columns: 60px 1fr 220px; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.refs li::before { content: counter(r, decimal-leading-zero); color: var(--grey); font-variant-numeric: tabular-nums; }
+.refs .src { font-size: 15px; color: var(--grey); }
+
+/* ---------- documents ---------- */
+.docs { border-top: 1px solid var(--ink); }
+.doc { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+.doc h3 { font-size: clamp(26px, 2.8vw, 38px); font-weight: 600; letter-spacing: -.025em; }
+.doc p { font-size: 16px; color: var(--grey); }
+.doc .st { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.doc .st.wait { color: var(--grey); }
+.doc a.st { color: var(--arc); border-bottom: 2px solid var(--arc); padding-bottom: 2px; }
+
+/* ---------- CEP page ---------- */
+.toc { display: flex; flex-wrap: wrap; gap: 10px 28px; border-top: 1px solid var(--ink); padding-top: 14px; }
+.toc a { font-weight: 600; font-size: 16px; border-bottom: 2px solid transparent; padding-bottom: 2px; }
+.toc a:hover { color: var(--arc); border-color: var(--arc); }
+.poster-slot { aspect-ratio: 1 / 1.414; max-width: 560px; background: #E4E5E1; display: grid; place-items: center; }
+.poster-slot p { color: var(--grey); font-size: 15px; }
+.viewer .stage { background: #E4E5E1; box-shadow: 0 30px 60px -30px rgba(16,17,20,.35); }
+.viewer .stage img { width: 100%; height: auto; display: block; transition: opacity .25s; }
+.vbar { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.vbar button { width: 46px; height: 46px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; transition: background .25s, color .25s; }
+.vbar button:hover { background: var(--ink); color: var(--paper); }
+.vbar svg { width: 20px; height: 20px; }
+.count { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 44px; text-align: center; }
+.vtitle { margin-left: 10px; color: var(--grey); }
+.thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.thumbs button { position: relative; opacity: .55; transition: opacity .25s; border-top: 3px solid transparent; padding-top: 6px; }
+.thumbs button[aria-selected="true"] { opacity: 1; border-top-color: var(--arc); }
+.thumbs button:hover { opacity: 1; }
+.thumbs img { width: 100%; height: auto; display: block; }
+.thumbs span { position: absolute; left: 6px; bottom: 4px; font-size: 12px; font-weight: 600; background: var(--paper); padding: 0 5px; }
+.inl { color: var(--arc); border-bottom: 1px solid var(--arc); }
+.apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.app h4 { font-family: var(--display); font-weight: 600; font-size: 21px; letter-spacing: -.02em; margin: 14px 0 4px; }
+.app .st { font-size: 15px; font-weight: 600; }
+.app .st.wait { color: var(--grey); }
+.sheet-ph { aspect-ratio: 1 / 1.414; background: #E4E5E1; position: relative; display: grid; place-items: center; }
+.sheet-ph span { font-family: var(--display); font-weight: 700; font-size: 40px; letter-spacing: -.03em; color: #C9CBC5; }
+.sheet-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 1px solid var(--rule); }
+.sheet-ph em { position: absolute; top: 12px; right: 12px; font-style: normal; font-size: 13px; font-weight: 600; background: var(--ink); color: var(--paper); padding: 2px 8px; }
+.sub[data-anchor] { scroll-margin-top: 100px; }
+
+/* ---------- contact ---------- */
+.mail { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 6.6vw, 110px); letter-spacing: -.045em; line-height: 1; word-break: break-word; margin: 10px 0 70px; transition: color .3s; }
+.mail:hover { color: var(--arc); }
+.contacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+.contacts div { padding: 18px 16px 18px 0; }
+.contacts span { display: block; font-size: 13px; color: var(--grey); margin-bottom: 4px; }
+.contacts b { font-weight: 500; font-size: 18px; word-break: break-word; }
+
+footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 26px; padding-bottom: 30px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--grey); }
+
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .head .now { display: none; }
+  .overlay { grid-template-columns: 1fr; align-content: end; }
+  .hero-grid, .climb, .step, .block, .two { grid-template-columns: 1fr; }
+  .step .when { position: static; }
+  .row { grid-template-columns: 70px 1fr 28px; }
+  .row .ctx { display: none; }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan { grid-template-columns: 1fr; gap: 14px; }
+  .plan .ab { font-size: 64px; }
+  .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .refs li { grid-template-columns: 40px 1fr; }
+  .refs .src { grid-column: 2; }
+  .doc { grid-template-columns: 1fr auto; }
+  .doc p { grid-column: 1; }
+  .contacts { grid-template-columns: 1fr; }
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .thumbs { gap: 6px; }
+  .vtitle { display: none; }
+  .jobs div { grid-template-columns: 1fr; gap: 4px; }
+  .name { white-space: normal; }
+}
+
+/* ---------- galleries ---------- */
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 56px 0; }
+.gallery figure { margin: 0; }
+.gallery img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #E4E5E1; }
+.gallery .wide { grid-column: span 2; }
+.gallery .wide img { aspect-ratio: auto; height: 100%; max-height: 520px; object-fit: contain; background: #fff; }
+.gallery .full { grid-column: 1 / -1; }
+.gallery .diag img { object-fit: contain; background: #fff; }
+.gallery .full img { aspect-ratio: auto; object-fit: contain; background: #fff; }
+.gallery figcaption { font-size: 13px; color: var(--grey); margin-top: 8px; }
+.hero-shot { margin: 56px 0 0; background: transparent; max-width: 900px; }
+.hero-shot img { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; object-position: left center; background: #F0F0EC; }
+.hero-shot figcaption { font-size: 13px; color: var(--grey); padding: 10px 0 0; background: var(--paper); }
+.status { display: inline-block; font-size: 14px; font-weight: 600; color: var(--arc); border: 1.5px solid var(--arc); border-radius: 99px; padding: 4px 12px; margin-bottom: 18px; }
+.note-conf { font-size: 14px; color: var(--grey); margin-top: 24px; }
+.poster-img { display: block; width: 100%; max-width: 1100px; height: auto; border: 1px solid var(--rule); }
+@media (max-width: 720px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery .wide { grid-column: 1 / -1; }
+}
+
+/* ---------- placeholders, reports, target sheet, photos ---------- */
+.ph-slot { aspect-ratio: 4 / 3; border: 1.5px dashed #B9BBB5; display: grid; place-items: center; text-align: center; padding: 18px; color: var(--grey); font-size: 14px; background: transparent; }
+.ph-slot b { display: block; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); letter-spacing: -.02em; margin-bottom: 4px; }
+.report { scroll-margin-top: 90px; margin-top: 64px; border-top: 1px solid var(--ink); padding-top: 22px; }
+.report-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.report-head h4 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 2.8vw, 38px); letter-spacing: -.025em; line-height: 1.05; }
+.report-head p { font-size: 15px; color: var(--grey); margin-top: 6px; }
+.rbtns { display: flex; gap: 26px; flex-wrap: wrap; }
+.reader { margin-top: 22px; background: #E4E5E1; max-height: 86vh; overflow-y: auto; padding: 18px; display: grid; gap: 14px; justify-items: center; overscroll-behavior: contain; }
+.reader[hidden] { display: none; }
+.reader img { width: 100%; max-width: 860px; height: auto; display: block; background: #fff; box-shadow: 0 10px 24px -16px rgba(16,17,20,.4); -webkit-user-drag: none; user-select: none; }
+.reader .rbar { position: sticky; top: -18px; z-index: 2; width: calc(100% + 36px); margin: -18px -18px 0; padding: 10px 18px; background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.reader .rbar button { color: var(--paper); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.conf-box { margin-top: 64px; border: 1.5px solid var(--ink); padding: 22px 24px; display: grid; gap: 6px; max-width: 760px; }
+.conf-box b { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -.02em; }
+.conf-box p { font-size: 16px; color: #3D4148; }
+.target { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: 16px; }
+.target th, .target td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); }
+.target th { width: 220px; font-weight: 600; font-size: 15px; color: var(--grey); }
+.target td small { display: block; font-size: 14px; color: var(--grey); margin-top: 4px; }
+.kw { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; list-style: none; }
+.kw li { border: 1.5px solid var(--arc); color: var(--arc); font-weight: 600; font-size: 15px; padding: 5px 14px; border-radius: 99px; }
+.adventure { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 5vw, 80px); align-items: end; margin-top: 56px; }
+.adventure figure { margin: 0; }
+.adventure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.adventure figcaption { font-size: 13px; color: var(--grey); margin-top: 8px; }
+.app .sheet-ph { transition: background .25s; }
+.app a.sheet-link:hover .sheet-ph { background: var(--arc-soft); }
+.app a.st { color: var(--arc); border-bottom: 2px solid var(--arc); padding-bottom: 2px; display: inline-block; }
+.links-list { border-top: 1px solid var(--ink); }
+.links-list li { list-style: none; display: grid; grid-template-columns: 60px 1fr auto; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.links-list li span:first-child { color: var(--grey); font-variant-numeric: tabular-nums; }
+.links-list a { color: var(--arc); font-weight: 600; border-bottom: 2px solid var(--arc); white-space: nowrap; }
+.rdp-preview { display: block; max-width: 1100px; margin: 0 0 18px; border: 1px solid var(--rule); }
+.rdp-preview img { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) {
+  .adventure { grid-template-columns: 1fr; }
+  .target th { width: 120px; }
+  .links-list li { grid-template-columns: 34px 1fr; }
+  .links-list li a { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="curtain" aria-hidden="true"><span id="curtain-label"></span></div>
+
+<header class="head gut">
+  <a class="mark" href="#home">Lukas Sanchez</a>
+  <div class="right">
+    <span class="now"><span lang="en">Toulouse, France</span><span lang="fr">Toulouse, France</span> · <span id="clock">--:--</span></span>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="overlay"><span lang="en">Menu</span><span lang="fr">Menu</span><i aria-hidden="true"></i></button>
+  </div>
+</header>
+
+<div class="overlay gut" id="overlay">
+  <nav aria-label="Pages">
+    <a href="#home"><span lang="en">Home</span><span lang="fr">Accueil</span></a>
+    <a href="#path"><span lang="en">Path</span><span lang="fr">Parcours</span></a>
+    <a href="#projects"><span lang="en">Projects</span><span lang="fr">Projets</span></a>
+    <a href="#career"><span lang="en">Career plan</span><span lang="fr">Projet pro</span></a>
+    <a href="#press"><span lang="en">Press review</span><span lang="fr">Revue de presse</span></a>
+    <a href="#cep">CEP</a>
+    <a href="#contact"><span lang="en">Contact</span><span lang="fr">Contact</span></a>
+  </nav>
+  <div class="side">
+    <div><b lang="en">Apprentice electrotechnical engineer</b><b lang="fr">Apprenti ingénieur électrotechnicien</b>ENSEEIHT 3EA, SII, Airbus</div>
+    <div><b>lukas.sanchez0509@gmail.com</b>+33 6 14 26 36 71</div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="fr" aria-pressed="false">Français</button></div>
+  </div>
+</div>
+
+<main>
+
+<!-- ======================= HOME ======================= -->
+<section class="page on gut" id="home" data-en="Home" data-fr="Accueil">
+  <div class="hero-top">
+    <p class="small" lang="en">Apprentice electrotechnical engineer, class of 2028</p>
+    <p class="small" lang="fr">Apprenti ingénieur électrotechnicien, promotion 2028</p>
+    <p class="small" lang="en">Currently testing aircraft electrical systems at Airbus</p>
+    <p class="small" lang="fr">En ce moment : essais de systèmes électriques d’avion chez Airbus</p>
+  </div>
+  <h1 class="name" aria-label="Lukas Sanchez"><span class="line"><span>Lukas</span></span><span class="line"><span>Sanchez</span></span></h1>
+
+  <div class="hero-grid">
+    <div>
+      <p class="lead" lang="en">I started in 2019 by wiring electrical cabinets as a vocational student. Today I test the power systems of zero-emission aircraft. In 2028 I will graduate as an engineer, to work on the energy transition.</p>
+      <p class="lead" lang="fr">J’ai commencé en 2019 en câblant des armoires électriques, en baccalauréat professionnel. Aujourd’hui, je teste les systèmes électriques de l’avion zéro émission. En 2028, je serai ingénieur, pour travailler sur la transition énergétique.</p>
+      <div class="facts">
+        <div><strong>2019</strong><span lang="en">first wiring job</span><span lang="fr">premier câblage</span></div>
+        <div><strong>5</strong><span lang="en">companies, from a local electrician to SII at Airbus</span><span lang="fr">entreprises, d’un artisan à SII chez Airbus</span></div>
+        <div><strong>2</strong><span lang="en">diplomas with high honours</span><span lang="fr">diplômes mention très bien</span></div>
+        <div><strong>100 kVA</strong><span lang="en">generator set retrofitted for a hospital in Ukraine</span><span lang="fr">groupe électrogène rénové pour un hôpital en Ukraine</span></div>
+      </div>
+    </div>
+    <figure class="portrait has-photo"><img src="img/photo-id.jpg" alt="Portrait of Lukas Sanchez" width="420" height="630"></figure>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>Baccalauréat professionnel MELEC<em>→</em>Brevet de technicien supérieur Électrotechnique<em>→</em>Licence Sciences pour l’ingénieur<em>→</em>ENSEEIHT 3EA<em>→</em>Ingénieur 2028<em>→</em></span>
+    <span>Baccalauréat professionnel MELEC<em>→</em>Brevet de technicien supérieur Électrotechnique<em>→</em>Licence Sciences pour l’ingénieur<em>→</em>ENSEEIHT 3EA<em>→</em>Ingénieur 2028<em>→</em></span>
+  </div></div>
+
+  <section class="climb" aria-labelledby="climb-h">
+    <div>
+      <h2 id="climb-h"><span lang="en">Level 4 to level 7</span><span lang="fr">Du niveau 4 au niveau 7</span></h2>
+      <p lang="en">European Qualifications Framework level of each diploma, from the vocational baccalaureate to the engineering degree. One climb, always alongside a company.</p>
+      <p lang="fr">Niveau du Cadre européen des certifications pour chaque diplôme, du baccalauréat professionnel au diplôme d’ingénieur. Une seule montée, toujours en entreprise.</p>
+    </div>
+    <div class="chart" id="chart" role="img" aria-label="EQF level 4 in 2022, level 5 in 2024, level 6 in 2025, level 7 expected in 2028."></div>
+  </section>
+
+  <div class="work-head">
+    <h2><span lang="en">Selected work</span><span lang="fr">Projets choisis</span></h2>
+    <a class="btn-line" href="#projects"><span lang="en">All projects</span><span lang="fr">Tous les projets</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+  </div>
+  <div class="index">
+    <a class="row" href="#aera"><span class="yr">2026</span><h3><span lang="en">AERA, an air-quality station</span><span lang="fr">AERA, une station de qualité d’air</span></h3><span class="ctx">ENSEEIHT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#testlab"><span class="yr">2025 –</span><h3><span lang="en">Testing aircraft electrical systems</span><span lang="fr">Essais de systèmes électriques d’avion</span></h3><span class="ctx">SII × Airbus</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#fuses"><span class="yr">2024 – 25</span><h3><span lang="en">A fuse-justification tool for solar plants</span><span lang="fr">Un outil de justification des fusibles PV</span></h3><span class="ctx">EQUANS</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#genset"><span class="yr">2024</span><h3><span lang="en">A generator set for a hospital in Ukraine</span><span lang="fr">Un groupe électrogène pour un hôpital en Ukraine</span></h3><span class="ctx">BTS · Électriciens du Monde</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <div class="outro"><p class="small" lang="en">Open to talk about energy, testing and solar design</p><p class="small" lang="fr">Ouvert pour parler énergie, essais et photovoltaïque</p><a href="#contact"><span lang="en">Let’s talk</span><span lang="fr">Parlons-en</span></a></div>
+</section>
+
+<!-- ======================= PATH ======================= -->
+<section class="page gut" id="path" data-en="Path" data-fr="Parcours">
+  <h2 class="ptitle"><span lang="en">Path</span><span lang="fr">Parcours</span></h2>
+  <p class="lead" lang="en" style="margin-bottom:64px">Vocational baccalaureate, two-year technician diploma, bachelor’s, engineering school. Every step alternated school and company. That field experience is my strongest asset.</p>
+  <p class="lead" lang="fr" style="margin-bottom:64px">Baccalauréat professionnel, BTS, licence, école d’ingénieurs. Chaque étape a alterné école et entreprise. Cette expérience du terrain est mon principal atout.</p>
+  <div class="steps">
+    <article class="step">
+      <div class="when"><b>2019</b><span lang="en">to 2022 · EQF level 4</span><span lang="fr">à 2022 · niveau 4</span></div>
+      <div>
+        <h3 lang="en">Baccalauréat professionnel MELEC, high honours</h3><h3 lang="fr">Baccalauréat professionnel MELEC, mention très bien</h3>
+        <p class="where" lang="en">A French vocational baccalaureate in electrical trades: Métiers de l’électricité et de ses environnements connectés</p><p class="where" lang="fr">Métiers de l’électricité et de ses environnements connectés</p>
+        <div class="jobs">
+          <div><b>SMEE, Saint-Lys</b><p lang="en">Panel builder in an industrial workshop. In 2021 the workshop head trusted me with a whole order of 17 cabinets. <a class="inl" href="#smee">See the project</a></p><p lang="fr">Monteur câbleur en atelier industriel. En 2021, le chef d’atelier m’a confié toute une commande de 17 coffrets. <a class="inl" href="#smee">Voir le projet</a></p></div>
+          <div><b>SOTECFLU, Fontenilles</b><p lang="en">Electrical technician in electrical public works.</p><p lang="fr">Technicien en travaux publics électriques.</p></div>
+          <div><b lang="en">Electrician, Bérat</b><b lang="fr">Artisan, Bérat</b><p lang="en">Installation work alongside a self-employed electrician.</p><p lang="fr">Travaux d’installation aux côtés d’un artisan électricien.</p></div>
+        </div>
+      </div>
+    </article>
+    <article class="step">
+      <div class="when"><b>2022</b><span lang="en">to 2024 · EQF level 5</span><span lang="fr">à 2024 · niveau 5</span></div>
+      <div>
+        <h3 lang="en">Brevet de technicien supérieur (BTS) Électrotechnique, high honours</h3><h3 lang="fr">Brevet de technicien supérieur (BTS) Électrotechnique, mention très bien</h3>
+        <p class="where" lang="en">A two-year higher national diploma · Lycée Déodat de Séverac, Toulouse</p><p class="where" lang="fr">Lycée Déodat de Séverac, Toulouse</p>
+        <div class="jobs">
+          <div><b>SOTECFLU, Fontenilles</b><p lang="en">Public lighting and underground networks: site work, fault-finding, AutoCAD plans and cable sizing. <a class="inl" href="#sotecflu">See the project</a></p><p lang="fr">Éclairage public et réseaux enterrés : chantier, dépannage, plans AutoCAD et dimensionnement des câbles. <a class="inl" href="#sotecflu">Voir le projet</a></p></div>
+          <div><b lang="en">Final project</b><b lang="fr">Projet de fin d’études</b><p lang="en">A 100 kVA generator set retrofitted with a PLC, for a hospital in Ukraine, with the NGO Électriciens du Monde. <a class="inl" href="#genset">See the project</a></p><p lang="fr">Un groupe électrogène de 100 kVA équipé d’un automate, pour un hôpital en Ukraine, avec l’association Électriciens du Monde. <a class="inl" href="#genset">Voir le projet</a></p></div>
+        </div>
+      </div>
+    </article>
+    <article class="step">
+      <div class="when"><b>2024</b><span lang="en">to 2025 · EQF level 6</span><span lang="fr">à 2025 · niveau 6</span></div>
+      <div>
+        <h3 lang="en">Bachelor’s in Sciences for Engineers, apprenticeship</h3><h3 lang="fr">Licence Sciences pour l’ingénieur, en alternance</h3>
+        <p class="where">IPST-CNAM, Toulouse</p>
+        <div class="jobs">
+          <div><b lang="en">EQUANS, New Energies</b><b lang="fr">EQUANS, Énergies nouvelles</b><p lang="en">Photovoltaic design engineer (apprentice) for ground-mounted plants: DC, AC and high-voltage calculation notes, factory tests of substations, and a fuse-justification tool of my own. <a class="inl" href="#fuses">See the project</a></p><p lang="fr">Ingénieur d’études photovoltaïques en alternance, centrales au sol : notes de calcul DC, AC et HT, essais des postes en usine, et mon propre outil de justification des fusibles. <a class="inl" href="#fuses">Voir le projet</a></p></div>
+        </div>
+      </div>
+    </article>
+    <article class="step now">
+      <div class="when"><b>2025</b><span lang="en">to 2028 · EQF level 7 · now</span><span lang="fr">à 2028 · niveau 7 · en cours</span></div>
+      <div>
+        <h3 lang="en">ENSEEIHT engineering school, 3EA</h3><h3 lang="fr">École d’ingénieurs ENSEEIHT, 3EA</h3>
+        <p class="where" lang="en">Electrical energy, electronics and automation, Toulouse INP</p><p class="where" lang="fr">Énergie électrique, électronique et automatique, Toulouse INP</p>
+        <div class="jobs">
+          <div><b lang="en">SII, at Airbus</b><b lang="fr">SII, chez Airbus</b><p lang="en">Apprentice engineer in Airbus electrical test labs: arc-tracking campaigns, and electrical, thermal and insulation tests of a new power-distribution technology for zero-emission aircraft.</p><p lang="fr">Apprenti ingénieur dans les labos d’essais électriques d’Airbus : campagnes d’arc-tracking, et essais électriques, thermiques et d’isolation d’une nouvelle technologie de distribution pour l’avion zéro émission.</p></div>
+          <div><b lang="en">School project</b><b lang="fr">Projet école</b><p lang="en">AERA, an air-quality station on a PIC microcontroller, built alone. <a class="inl" href="#aera">See the project</a></p><p lang="fr">AERA, une station de qualité d’air sur microcontrôleur PIC, réalisée seul. <a class="inl" href="#aera">Voir le projet</a></p></div>
+        </div>
+      </div>
+    </article>
+    <article class="step later">
+      <div class="when"><b>2027</b><span lang="en">summer · 12 weeks abroad</span><span lang="fr">été · 12 semaines à l’étranger</span></div>
+      <div>
+        <h3 lang="en">International mobility</h3><h3 lang="fr">Mobilité internationale</h3>
+        <p class="where" lang="en">First choice SII Deutschland in Donauwörth, southern Germany; then WWOOF in Norway; then SII in the UK or Canada. Details on the career plan page.</p><p class="where" lang="fr">Premier choix SII Deutschland à Donauwörth, dans le sud de l’Allemagne ; puis du WWOOF en Norvège ; puis SII au Royaume-Uni ou au Canada. Détails sur la page Projet pro.</p>
+      </div>
+    </article>
+    <article class="step later">
+      <div class="when"><b>2028</b><span lang="en">engineering degree</span><span lang="fr">diplôme d’ingénieur</span></div>
+      <div>
+        <h3 lang="en">Eco-Energy track, then graduation</h3><h3 lang="fr">Parcours Éco-Énergie, puis le diplôme</h3>
+        <p class="where" lang="en">Final-year track: eco-design and life-cycle analysis, the hydrogen chain, smart grids and renewable energies. With more than six years of field experience behind me.</p><p class="where" lang="fr">Parcours de dernière année : écoconception et ACV, filière hydrogène, réseaux intelligents et énergies renouvelables. Avec plus de six ans d’expérience de terrain.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ======================= PROJECTS ======================= -->
+<section class="page gut" id="projects" data-en="Projects" data-fr="Projets">
+  <h2 class="ptitle"><span lang="en">Projects</span><span lang="fr">Projets</span></h2>
+  <p class="lead" lang="en" style="margin-bottom:64px">Six projects, from a workshop bench to an aircraft lab, each with what I did myself.</p>
+  <p class="lead" lang="fr" style="margin-bottom:64px">Six projets, de l’établi d’atelier au labo d’essais avion, avec ce que j’ai fait moi-même.</p>
+  <div class="index">
+    <a class="row" href="#aera"><span class="yr">2026</span><h3><span lang="en">AERA, an air-quality station</span><span lang="fr">AERA, une station de qualité d’air</span></h3><span class="ctx">ENSEEIHT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#testlab"><span class="yr">2025 –</span><h3><span lang="en">Testing aircraft electrical systems</span><span lang="fr">Essais de systèmes électriques d’avion</span></h3><span class="ctx">SII × Airbus</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#fuses"><span class="yr">2024 – 25</span><h3><span lang="en">A fuse-justification tool for solar plants</span><span lang="fr">Un outil de justification des fusibles PV</span></h3><span class="ctx">EQUANS</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#genset"><span class="yr">2024</span><h3><span lang="en">A generator set for a hospital in Ukraine</span><span lang="fr">Un groupe électrogène pour un hôpital en Ukraine</span></h3><span class="ctx">BTS · Électriciens du Monde</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#sotecflu"><span class="yr">2023</span><h3><span lang="en">Public lighting and underground networks</span><span lang="fr">Éclairage public et réseaux enterrés</span></h3><span class="ctx">SOTECFLU</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <a class="row" href="#smee"><span class="yr">2021</span><h3><span lang="en">Wiring a series of 17 control cabinets</span><span lang="fr">Câbler une série de 17 coffrets</span></h3><span class="ctx">SMEE</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<!-- ======================= CASE: TEST LAB ======================= -->
+<section class="page gut" id="testlab" data-en="Test lab" data-fr="Labo d’essais">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <h2 class="case-title"><span lang="en">Testing aircraft electrical systems</span><span lang="fr">Essais de systèmes électriques d’avion</span></h2>
+  <div class="meta">
+    <div><span lang="en">Years</span><span lang="fr">Années</span><b>2025 – 2028</b></div>
+    <div><span lang="en">Company</span><span lang="fr">Entreprise</span><b lang="en">SII, at Airbus</b><b lang="fr">SII, chez Airbus</b></div>
+    <div><span lang="en">Role</span><span lang="fr">Rôle</span><b lang="en">Apprentice engineer</b><b lang="fr">Apprenti ingénieur</b></div>
+    <div><span lang="en">Field</span><span lang="fr">Domaine</span><b lang="en">Electrical testing</b><b lang="fr">Essais électriques</b></div>
+  </div>
+  <div class="visual"><strong lang="en">Test lab</strong><strong lang="fr">Labo</strong><small lang="en">Lab work is confidential: no photos</small><small lang="fr">Travail confidentiel : pas de photos</small></div>
+  <div class="blocks">
+    <div class="block"><h4 lang="en">Context</h4><h4 lang="fr">Contexte</h4><p lang="en">Airbus electrical test labs, working on the power systems of future zero-emission aircraft, with hydrogen and electric propulsion.</p><p lang="fr">Les laboratoires d’essais électriques d’Airbus, sur les systèmes électriques des futurs avions zéro émission, à propulsion hydrogène et électrique.</p></div>
+    <div class="block"><h4 lang="en">What I do</h4><h4 lang="fr">Ce que je fais</h4>
+      <ul lang="en"><li>Arc-tracking test campaigns: set-ups, runs, analysis of results</li><li>Electrical, thermal and insulation tests of a new power-distribution technology</li><li>Checks of the design office’s simulations against measurements</li></ul>
+      <ul lang="fr"><li>Campagnes d’essais d’arc-tracking : montages, essais, analyse des résultats</li><li>Essais électriques, thermiques et d’isolation d’une nouvelle technologie de distribution</li><li>Comparaison des simulations du bureau d’études avec les mesures</li></ul></div>
+    <div class="block"><h4 lang="en">What I learn</h4><h4 lang="fr">Ce que j’apprends</h4><p lang="en">To work where precision, safety and strict procedures come first, and to turn measurements into decisions for the design team.</p><p lang="fr">Travailler là où la précision, la sécurité et les procédures passent avant tout, et transformer des mesures en décisions pour l’équipe de conception.</p></div>
+  </div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#fuses"><span lang="en">Fuse-justification tool →</span><span lang="fr">Outil fusibles →</span></a></div>
+</section>
+
+<!-- ======================= CASE: FUSES ======================= -->
+<section class="page gut" id="fuses" data-en="Fuse tool" data-fr="Outil fusibles">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <h2 class="case-title"><span lang="en">A fuse-justification tool for solar plants</span><span lang="fr">Un outil de justification des fusibles PV</span></h2>
+  <div class="meta">
+    <div><span lang="en">Years</span><span lang="fr">Années</span><b lang="en">2024 – 2025</b><b lang="fr">2024 – 2025</b></div>
+    <div><span lang="en">Company</span><span lang="fr">Entreprise</span><b lang="en">EQUANS (INEO), solar design office</b><b lang="fr">EQUANS (INEO), BE photovoltaïque</b></div>
+    <div><span lang="en">Role</span><span lang="fr">Rôle</span><b lang="en">Photovoltaic design engineer, apprentice</b><b lang="fr">Ingénieur d’études photovoltaïques, en alternance</b></div>
+    <div><span lang="en">Tools</span><span lang="fr">Outils</span><b lang="en">Excel, VBA, AutoCAD, LisePV</b><b lang="fr">Excel, VBA, AutoCAD, LisePV</b></div>
+  </div>
+  <div class="gallery"><figure class="wide"><img src="img/eq-curves.jpg" alt="Trip curves of the fuses, plotted by my tool against the fault current" loading="lazy"><figcaption><span lang="en">Trip curves of the fuses, plotted by my tool against the fault current</span><span lang="fr">Courbes de déclenchement des fusibles, tracées par mon outil face au courant de défaut</span></figcaption></figure><figure><img src="img/eq-substation.jpg" alt="Inside a transformer substation, during factory tests" loading="lazy"><figcaption><span lang="en">Inside a transformer substation, during factory tests</span><span lang="fr">Intérieur d’un poste de transformation, pendant les essais en usine</span></figcaption></figure><figure><img src="img/eq-inverter.jpg" alt="String inverter on a plant structure" loading="lazy"><figcaption><span lang="en">String inverter on a plant structure</span><span lang="fr">Onduleur sur la structure d’une centrale</span></figcaption></figure><figure><img src="img/eq-desk.jpg" alt="My desk in the design office" loading="lazy"><figcaption><span lang="en">My desk in the design office</span><span lang="fr">Mon poste au bureau d’études</span></figcaption></figure></div>
+  <div class="blocks">
+    <div class="block"><h4 lang="en">Problem</h4><h4 lang="fr">Problème</h4><p lang="en">Inspection bodies wanted a document proving that each fuse of a solar plant was the right one, not only a software result. In IT earthing at 400 V AC, a fuse must clear a fault in under 0.1 s (NF C 15-100).</p><p lang="fr">Les bureaux de contrôle voulaient un document prouvant que chaque fusible d’une centrale était le bon, et pas seulement un résultat de logiciel. En régime IT à 400 V AC, un fusible doit éliminer un défaut en moins de 0,1 s (NF C 15-100).</p></div>
+    <div class="block"><h4 lang="en">What I did</h4><h4 lang="fr">Ce que j’ai fait</h4><ul lang="en"><li>Built an Excel workbook that prints a ready-to-send PDF: applicable standards, fuse sizes, trip time of each fuse at the fault current with a 10 % margin</li><li>Wrote a VBA routine that finds where each trip curve crosses the fault current and flags the compatible fuses</li><li>Suppliers refused to give their curve equations, so I plotted the points on AutoCAD and converted the lengths with a log-scale formula</li></ul><ul lang="fr"><li>Construit un classeur Excel qui sort un PDF prêt à envoyer : normes applicables, tailles de fusibles, temps de déclenchement de chaque fusible au courant de défaut, avec 10 % de marge</li><li>Écrit une routine VBA qui trouve l’intersection de chaque courbe avec le courant de défaut et signale les fusibles compatibles</li><li>Les fournisseurs refusaient de donner leurs équations de courbes : j’ai relevé les points sur AutoCAD et converti les longueurs avec une formule d’échelle logarithmique</li></ul></div>
+    <div class="block"><h4 lang="en">Result</h4><h4 lang="fr">Résultat</h4><p lang="en">Tested on several quotes, the document was well received by the inspection bodies.</p><p lang="fr">Testé sur plusieurs devis, le document a été très bien accueilli par les bureaux de contrôle.</p></div>
+    <div class="block"><h4 lang="en">The rest of the year</h4><h4 lang="fr">Le reste de l’année</h4><ul lang="en"><li>DC, AC and high-voltage calculation notes on LisePV and Caneco: cable sections, voltage drops, protections</li><li>Allocation of modules to inverters, keeping the power ratio at 1.30 or less</li><li>One week of factory tests on transformer substations: we fixed a telemetry fault, a wrong fuse reference and swapped NO/NC contacts</li></ul><ul lang="fr"><li>Notes de calcul DC, AC et HT sur LisePV et Caneco : sections de câbles, chutes de tension, protections</li><li>Répartition des modules sur les onduleurs, avec un ratio de puissance de 1,30 au plus</li><li>Une semaine d’essais des postes de transformation en usine : nous avons corrigé un défaut de télégestion, une mauvaise référence de fusible et des contacts NO/NC inversés</li></ul></div>
+  </div>
+  <p class="note-conf" lang="en">Client documents and plant names are confidential and not published here.</p><p class="note-conf" lang="fr">Les documents clients et les noms de centrales sont confidentiels et ne sont pas publiés ici.</p>
+  <div class="conf-box"><b lang="en">My work-study report</b><b lang="fr">Mon rapport d’alternance</b><p lang="en">This report is covered by company confidentiality and cannot be published.</p><p lang="fr">Rapport soumis à la confidentialité de l’entreprise : il ne peut pas être publié.</p></div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#genset"><span lang="en">Generator set for Ukraine →</span><span lang="fr">Groupe électrogène →</span></a></div>
+</section>
+
+<!-- ======================= CASE: GENSET ======================= -->
+<section class="page gut" id="genset" data-en="100 kVA" data-fr="100 kVA">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <h2 class="case-title"><span lang="en">A generator set for a hospital in Ukraine</span><span lang="fr">Un groupe électrogène pour un hôpital en Ukraine</span></h2>
+  <div class="meta">
+    <div><span lang="en">Year</span><span lang="fr">Année</span><b lang="en">January – June 2024</b><b lang="fr">Janvier – juin 2024</b></div>
+    <div><span lang="en">Context</span><span lang="fr">Contexte</span><b lang="en">Final project of the BTS Électrotechnique, team of 3</b><b lang="fr">Projet de fin de BTS Électrotechnique, équipe de 3</b></div>
+    <div><span lang="en">Partner</span><span lang="fr">Partenaire</span><b lang="en">NGO Électriciens du Monde</b><b lang="fr">Association Électriciens du Monde</b></div>
+    <div><span lang="en">Machine</span><span lang="fr">Machine</span><b lang="en">100 kVA generator set</b><b lang="fr">Groupe électrogène 100 kVA</b></div>
+  </div>
+  <div class="gallery"><figure class="diag"><img src="img/gen-grafcet.jpg" alt="The start-up GRAFCET, before translation into Ladder" loading="lazy"><figcaption><span lang="en">The start-up GRAFCET, before translation into Ladder</span><span lang="fr">Le GRAFCET de démarrage, avant sa traduction en Ladder</span></figcaption></figure><figure class="diag"><img src="img/gen-layout.jpg" alt="Cabinet layout I drew" loading="lazy"><figcaption><span lang="en">Cabinet layout I drew</span><span lang="fr">Le plan d’implantation de l’armoire</span></figcaption></figure><figure><img src="img/gen-start.jpg" alt="First placement of ducts and devices" loading="lazy"><figcaption><span lang="en">First placement of ducts and devices</span><span lang="fr">Premier placement des goulottes et appareils</span></figcaption></figure><figure><img src="img/gen-wired.jpg" alt="The cabinet wired: PLC, relays, power section" loading="lazy"><figcaption><span lang="en">The cabinet wired: PLC, relays, power section</span><span lang="fr">L’armoire câblée : automate, relais, puissance</span></figcaption></figure><figure><img src="img/gen-test.jpg" alt="Tests with switches simulating sensors and door buttons" loading="lazy"><figcaption><span lang="en">Tests with switches simulating sensors and door buttons</span><span lang="fr">Essais, avec des interrupteurs qui simulent capteurs et boutons</span></figcaption></figure><figure><img src="img/gen-safety.jpg" alt="Insulating sheet over live parts during tests" loading="lazy"><figcaption><span lang="en">Insulating sheet over live parts during tests</span><span lang="fr">Bâche isolante sur les parties sous tension pendant les essais</span></figcaption></figure></div>
+  <div class="blocks">
+    <div class="block"><h4 lang="en">Goal</h4><h4 lang="fr">Objectif</h4><p lang="en">Add PLC control and monitoring to a 100 kVA generator set donated by EDF Hydro, so that it could be shipped to Ukraine as emergency power for a hospital, and maintained by its users.</p><p lang="fr">Équiper d’un automate de commande et de surveillance un groupe électrogène de 100 kVA donné par EDF Hydro, pour l’envoyer en Ukraine comme secours d’un hôpital, et le rendre facile à entretenir.</p></div>
+    <div class="block"><h4 lang="en">Study (U61)</h4><h4 lang="fr">Étude (U61)</h4><ul lang="en"><li>Analysed the original hard-wired diagrams</li><li>Specified the PLC (10 inputs, 5 outputs, 24 V DC, Modbus) and chose a Unitronics V350 with built-in HMI</li><li>Compared four ways to measure voltages and currents, from €1,607 to €909: the NGO chose the cheapest Modbus meter, and I noted its limits in reliability and ethics</li><li>Chose 3-wire PT100 temperature sensors, then redrew the diagrams and the cabinet layout</li></ul><ul lang="fr"><li>Analysé les schémas d’origine en logique câblée</li><li>Défini l’automate (10 entrées, 5 sorties, 24 V DC, Modbus) et choisi un Unitronics V350 avec écran intégré</li><li>Comparé quatre solutions de mesure des tensions et courants, de 1 607 € à 909 € : l’association a retenu le compteur Modbus le moins cher, et j’en ai noté les limites de fiabilité et d’éthique</li><li>Choisi des sondes PT100 en 3 fils, puis refait les schémas et l’implantation de l’armoire</li></ul></div>
+    <div class="block"><h4 lang="en">Build and tests (U62)</h4><h4 lang="fr">Réalisation et essais (U62)</h4><ul lang="en"><li>Translated the start-up GRAFCET into Ladder on VisiLogic</li><li>Added relay KA6 to mask the oil-pressure fault during start-up</li><li>Wired the cabinet, with the power section in 16 mm²</li><li>Ran the tests under B1V clearance, with PPE: found a neutral and phase swap on the energy meter, then commissioned the set</li></ul><ul lang="fr"><li>Traduit le GRAFCET de démarrage en Ladder sur VisiLogic</li><li>Ajouté le relais KA6 pour masquer le défaut de pression d’huile au démarrage</li><li>Câblé l’armoire, avec la puissance en 16 mm²</li><li>Mené les essais sous habilitation B1V, avec EPI : trouvé une inversion neutre / phase sur le compteur d’énergie, puis mis en service</li></ul></div>
+    <div class="block"><h4 lang="en">What I took from it</h4><h4 lang="fr">Ce que j’en retiens</h4><p lang="en">A real project with a real user at the end. It taught me PLC programming, and that a cost choice is also a reliability and ethics choice.</p><p lang="fr">Un vrai projet, avec un vrai utilisateur au bout. Il m’a appris la programmation automate, et qu’un choix de coût est aussi un choix de fiabilité et d’éthique.</p></div>
+  </div>
+  <div class="report">
+    <div class="report-head"><div><h4 lang="en">My project reports</h4><h4 lang="fr">Mes rapports de projet</h4><p lang="en">Study (U61, 31 pages) and build (U62, 41 pages), read online</p><p lang="fr">Étude (U61, 31 pages) et réalisation (U62, 41 pages), à lire en ligne</p></div><div class="rbtns"><button type="button" class="btn-line" data-dir="reports/u61" data-n="31" data-t-en="Study report (U61)" data-t-fr="Rapport d’étude (U61)"><span lang="en">Study report (U61)</span><span lang="fr">Rapport d’étude (U61)</span></button><button type="button" class="btn-line" data-dir="reports/u62" data-n="41" data-t-en="Build report (U62)" data-t-fr="Rapport de réalisation (U62)"><span lang="en">Build report (U62)</span><span lang="fr">Rapport de réalisation (U62)</span></button></div></div>
+    <div class="reader" hidden></div>
+  </div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#sotecflu"><span lang="en">Public lighting →</span><span lang="fr">Éclairage public →</span></a></div>
+</section>
+
+<!-- ======================= CASE: SOTECFLU ======================= -->
+<section class="page gut" id="sotecflu" data-en="SOTECFLU" data-fr="SOTECFLU">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <h2 class="case-title"><span lang="en">Public lighting and underground networks</span><span lang="fr">Éclairage public et réseaux enterrés</span></h2>
+  <div class="meta">
+    <div><span lang="en">Year</span><span lang="fr">Année</span><b lang="en">May – June 2023, 7 weeks</b><b lang="fr">Mai – juin 2023, 7 semaines</b></div>
+    <div><span lang="en">Company</span><span lang="fr">Entreprise</span><b lang="en">SOTECFLU, Eiffage group</b><b lang="fr">SOTECFLU, groupe Eiffage</b></div>
+    <div><span lang="en">Role</span><span lang="fr">Rôle</span><b lang="en">Intern, BTS Électrotechnique, year 1</b><b lang="fr">Stagiaire, BTS Électrotechnique, 1re année</b></div>
+    <div><span lang="en">Field</span><span lang="fr">Domaine</span><b lang="en">Site and design office</b><b lang="fr">Chantier et bureau d’études</b></div>
+  </div>
+  <div class="gallery"><figure><img src="img/sot-panel.jpg" alt="The lighting control panel I built on my own" loading="lazy"><figcaption><span lang="en">The lighting control panel I built on my own</span><span lang="fr">Le tableau de commande d’éclairage que j’ai réalisé seul</span></figcaption></figure><figure><img src="img/sot-pole.jpg" alt="Wiring a street light: fuse board and earth" loading="lazy"><figcaption><span lang="en">Wiring a street light: fuse board and earth</span><span lang="fr">Câblage d’un candélabre : platine fusible et terre</span></figcaption></figure><figure><img src="img/sot-rembt.jpg" alt="Low-voltage connection cabinet (REMBT)" loading="lazy"><figcaption><span lang="en">Low-voltage connection cabinet (REMBT)</span><span lang="fr">Coffret de raccordement basse tension (REMBT)</span></figcaption></figure><figure><img src="img/sot-rd8000.jpg" alt="RD 8000 detector, to find a cut cable under a new road" loading="lazy"><figcaption><span lang="en">RD 8000 detector, to find a cut cable under a new road</span><span lang="fr">Détecteur RD 8000, pour trouver un câble coupé sous une route neuve</span></figcaption></figure><figure class="diag"><img src="img/sot-plan.jpg" alt="Network plan I drew on AutoCAD" loading="lazy"><figcaption><span lang="en">Network plan I drew on AutoCAD</span><span lang="fr">Plan de réseaux que j’ai dessiné sur AutoCAD</span></figcaption></figure><figure><img src="img/sot-bollards.jpg" alt="Lit bollards installed in an estate" loading="lazy"><figcaption><span lang="en">Lit bollards installed in an estate</span><span lang="fr">Bornes lumineuses posées dans un domaine</span></figcaption></figure></div>
+  <div class="blocks">
+    <div class="block"><h4 lang="en">Context</h4><h4 lang="fr">Contexte</h4><p lang="en">A 50-person public-works company that builds underground networks: low voltage, public lighting, telecom, gas and water. It joined the Eiffage group in 2022.</p><p lang="fr">Une entreprise de travaux publics de 50 personnes qui réalise les réseaux enterrés : basse tension, éclairage public, télécoms, gaz et eau. Elle a rejoint le groupe Eiffage en 2022.</p></div>
+    <div class="block"><h4 lang="en">On site</h4><h4 lang="fr">Sur chantier</h4><ul lang="en"><li>Installed and wired street lights and bollards on a housing project, with IP2X and IP44 boards</li><li>Built the lighting control panel on my own: 30 mA RCD, contactor, astronomical clock and protections</li><li>Wired low-voltage connection cabinets, and took part in a Consuel inspection and an Enedis acceptance</li><li>Found faults with continuity tests, and located a cut cable under a new road with an RD 8000 detector</li></ul><ul lang="fr"><li>Posé et câblé candélabres et bornes sur un lotissement, avec platines IP2X et IP44</li><li>Réalisé seul le tableau de commande de l’éclairage : différentiel 30 mA, contacteur, horloge astronomique et protections</li><li>Câblé des coffrets REMBT et CIBE, et participé à un Consuel et à une réception Enedis</li><li>Trouvé des pannes par tests de continuité, et localisé un câble coupé sous une route neuve avec un détecteur RD 8000</li></ul></div>
+    <div class="block"><h4 lang="en">In the design office</h4><h4 lang="fr">Au bureau d’études</h4><ul lang="en"><li>Drew network plans on AutoCAD at 1:200, following the company’s charter</li><li>Sized lighting cables with Caneco: 2.5 mm² for the whole circuit</li></ul><ul lang="fr"><li>Dessiné des plans de réseaux sur AutoCAD au 1/200, selon la charte de l’entreprise</li><li>Dimensionné les câbles d’éclairage avec Caneco : 2,5 mm² pour tout le circuit</li></ul></div>
+    <div class="block"><h4 lang="en">What I took from it</h4><h4 lang="fr">Ce que j’en retiens</h4><p lang="en">I need a job that moves and gives me responsibility. That is when I decided to aim for an engineering school, by apprenticeship.</p><p lang="fr">J’ai besoin d’un métier qui bouge et qui donne des responsabilités. C’est là que j’ai décidé de viser une école d’ingénieurs, en alternance.</p></div>
+  </div>
+  <div class="report">
+    <div class="report-head"><div><h4 lang="en">My internship report</h4><h4 lang="fr">Mon rapport de stage</h4><p lang="en">32 pages, two parts, read online</p><p lang="fr">32 pages, en deux parties, à lire en ligne</p></div><div class="rbtns"><button type="button" class="btn-line" data-dir="reports/sotecflu" data-n="32" data-t-en="Internship report, SOTECFLU" data-t-fr="Rapport de stage, SOTECFLU"><span lang="en">Read the report</span><span lang="fr">Lire le rapport</span></button></div></div>
+    <div class="reader" hidden></div>
+  </div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#smee"><span lang="en">17 control cabinets →</span><span lang="fr">17 coffrets →</span></a></div>
+</section>
+
+<!-- ======================= CASE: SMEE ======================= -->
+<section class="page gut" id="smee" data-en="SMEE" data-fr="SMEE">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <h2 class="case-title"><span lang="en">Wiring a series of 17 control cabinets</span><span lang="fr">Câbler une série de 17 coffrets</span></h2>
+  <div class="meta">
+    <div><span lang="en">Year</span><span lang="fr">Année</span><b lang="en">Nov. – Dec. 2021, 4 weeks</b><b lang="fr">Nov. – déc. 2021, 4 semaines</b></div>
+    <div><span lang="en">Company</span><span lang="fr">Entreprise</span><b lang="en">SMEE, Saint-Lys, panel builder</b><b lang="fr">SMEE, Saint-Lys, tableautier</b></div>
+    <div><span lang="en">Role</span><span lang="fr">Rôle</span><b lang="en">Intern, Baccalauréat professionnel MELEC</b><b lang="fr">Stagiaire, baccalauréat professionnel MELEC</b></div>
+    <div><span lang="en">Scope</span><span lang="fr">Périmètre</span><b lang="en">A whole order</b><b lang="fr">Toute une commande</b></div>
+  </div>
+  <div class="gallery"><figure><img src="img/smee-chassis.jpg" alt="The first chassis, assembled in its cabinet" loading="lazy"><figcaption><span lang="en">The first chassis, assembled in its cabinet</span><span lang="fr">Le premier châssis, monté dans son coffret</span></figcaption></figure><figure><img src="img/smee-jig.jpg" alt="The jig I made to build the other 16 in series" loading="lazy"><figcaption><span lang="en">The jig I made to build the other 16 in series</span><span lang="fr">Le gabarit que j’ai fabriqué pour monter les 16 autres en série</span></figcaption></figure><figure><img src="img/smee-stack.jpg" alt="Chassis finished and stacked" loading="lazy"><figcaption><span lang="en">Chassis finished and stacked</span><span lang="fr">Les châssis terminés et empilés</span></figcaption></figure><figure><img src="img/smee-wiring.jpg" alt="Wiring the breakers" loading="lazy"><figcaption><span lang="en">Wiring the breakers</span><span lang="fr">Câblage des disjoncteurs</span></figcaption></figure><figure><img src="img/smee-cabinet.jpg" alt="A cabinet ready to ship" loading="lazy"><figcaption><span lang="en">A cabinet ready to ship</span><span lang="fr">Un coffret prêt à partir</span></figcaption></figure><figure><img src="img/smee-plate.jpg" alt="Mounting plate with devices" loading="lazy"><figcaption><span lang="en">Mounting plate with devices</span><span lang="fr">Platine avec ses appareils</span></figcaption></figure></div>
+  <div class="blocks">
+    <div class="block"><h4 lang="en">Context</h4><h4 lang="fr">Contexte</h4><p lang="en">My final-year internship of the Baccalauréat professionnel MELEC, a French vocational baccalaureate in electrical trades. The workshop head gave me a whole order: 17 control cabinets for one client.</p><p lang="fr">Mon stage de terminale du baccalauréat professionnel MELEC. Le chef d’atelier m’a confié toute une commande : 17 coffrets de commande pour un client.</p></div>
+    <div class="block"><h4 lang="en">What I did</h4><h4 lang="fr">Ce que j’ai fait</h4><ul lang="en"><li>Cut, deburred and punched about 272 DIN rails</li><li>Built a jig on the bench, so the 16 remaining chassis could be assembled in series without measuring again</li><li>Fitted 136 cable ducts, then wired breakers, a 230 V AC to 24 V DC rectifier and terminal blocks</li><li>Earthing and equipotential bonding, door drilling, labels, and photos before shipping</li></ul><ul lang="fr"><li>Coupé, ébavuré et poinçonné environ 272 rails DIN</li><li>Fabriqué un gabarit sur l’établi, pour monter les 16 autres châssis en série sans reprendre les mesures</li><li>Posé 136 goulottes, puis câblé disjoncteurs, redresseur 230 V AC / 24 V DC et borniers</li><li>Terres et liaison équipotentielle, perçage des portes, repères, et photos avant expédition</li></ul></div>
+    <div class="block"><h4 lang="en">What I took from it</h4><h4 lang="fr">Ce que j’en retiens</h4><p lang="en">The jig was the first time I improved a process myself. It is still how I work: when a task repeats, I build the tool.</p><p lang="fr">Le gabarit est la première fois que j’ai amélioré une méthode moi-même. C’est toujours ma façon de travailler : quand une tâche se répète, je construis l’outil.</p></div>
+  </div>
+  <div class="report">
+    <div class="report-head"><div><h4 lang="en">My internship report</h4><h4 lang="fr">Mon rapport de stage</h4><p lang="en">29 pages, two parts, read online</p><p lang="fr">29 pages, en deux parties, à lire en ligne</p></div><div class="rbtns"><button type="button" class="btn-line" data-dir="reports/smee" data-n="29" data-t-en="Internship report, SMEE" data-t-fr="Rapport de stage, SMEE"><span lang="en">Read the report</span><span lang="fr">Lire le rapport</span></button></div></div>
+    <div class="reader" hidden></div>
+  </div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#aera"><span lang="en">AERA air-quality station →</span><span lang="fr">Station AERA →</span></a></div>
+</section>
+
+<!-- ======================= CASE: AERA ======================= -->
+<section class="page gut" id="aera" data-en="AERA" data-fr="AERA">
+  <a class="back" href="#projects"><span lang="en">← All projects</span><span lang="fr">← Tous les projets</span></a>
+  <span class="status" lang="en">In progress · demo on 2 December 2026</span><span class="status" lang="fr">En cours · démonstration le 2 décembre 2026</span>
+  <h2 class="case-title"><span lang="en">AERA, an indoor air-quality station</span><span lang="fr">AERA, une station de qualité d’air</span></h2>
+  <div class="meta">
+    <div><span lang="en">Year</span><span lang="fr">Année</span><b lang="en">2026</b><b lang="fr">2026</b></div>
+    <div><span lang="en">Context</span><span lang="fr">Contexte</span><b lang="en">ENSEEIHT microprocessor project, alone</b><b lang="fr">Projet microprocesseurs ENSEEIHT, seul</b></div>
+    <div><span lang="en">Core</span><span lang="fr">Cœur</span><b lang="en">PIC18F45K22, C (MPLAB X, XC8)</b><b lang="fr">PIC18F45K22, C (MPLAB X, XC8)</b></div>
+    <div><span lang="en">Status</span><span lang="fr">Statut</span><b lang="en">Parts printed, assembly in progress</b><b lang="fr">Pièces imprimées, assemblage en cours</b></div>
+  </div>
+  <figure class="hero-shot"><img src="img/aera-hero.jpg" alt="AERA standing on its feet: three needle dials for temperature, CO2 and humidity" loading="lazy"><figcaption><span lang="en">Render of the final design, standing on its feet</span><span lang="fr">Rendu du modèle final, debout sur ses pieds</span></figcaption></figure>
+  <div class="blocks" style="margin-top:56px">
+    <div class="block"><h4 lang="en">The idea</h4><h4 lang="fr">L’idée</h4><p lang="en">A table station in the style of a vintage radio, with no screen: three needle dials show CO₂, humidity and temperature. The tree of the logo makes the air, the lungs breathe it. Placing an RFID badge switches to an “asthma” profile with stricter CO₂ thresholds, and the lungs light up in blue.</p><p lang="fr">Une station de table au style radio vintage, sans écran : trois cadrans à aiguille affichent le CO₂, l’humidité et la température. L’arbre du logo produit l’air, les poumons le respirent. Poser un badge RFID active un profil « asthmatique » aux seuils de CO₂ plus stricts, et les poumons s’allument en bleu.</p></div>
+    <div class="block"><h4 lang="en">My choices</h4><h4 lang="fr">Mes choix</h4><ul lang="en"><li>A real NDIR CO₂ sensor (MH-Z19B), rather than an MQ-135 or a sensor that only estimates CO₂</li><li>CO₂ zones based on the French 2022 decree (800 and 1,500 ppm) and on the German UBA guidance</li><li>Needles on servomotors, with the zero and the scale set in the code</li></ul><ul lang="fr"><li>Un vrai capteur de CO₂ NDIR (MH-Z19B), plutôt qu’un MQ-135 ou un capteur qui ne fait qu’estimer le CO₂</li><li>Des zones de CO₂ fondées sur l’arrêté français de 2022 (800 et 1 500 ppm) et sur les repères de l’UBA allemande</li><li>Des aiguilles sur servomoteurs, avec le zéro et l’échelle réglés dans le code</li></ul></div>
+    <div class="block"><h4 lang="en">Engineering</h4><h4 lang="fr">Ingénierie</h4><ul lang="en"><li>C on a PIC18F45K22: sensor on UART2, servo signals on a timer, RFID reader, LEDs</li><li>A separate 5 V regulator for the servos, a common ground and a level shifter for the 3.3 V sensor</li><li>A 300 × 140 × 80 mm two-colour case printed at the FabLab N7, after two test pieces to validate the tolerances</li></ul><ul lang="fr"><li>Du C sur un PIC18F45K22 : capteur sur l’UART2, signaux des servos sur un timer, lecteur RFID, LED</li><li>Un régulateur 5 V séparé pour les servos, une masse commune et un convertisseur de niveaux pour le capteur en 3,3 V</li><li>Un boîtier bicolore de 300 × 140 × 80 mm imprimé au FabLab N7, après deux pièces test pour valider les tolérances</li></ul></div>
+    <div class="block"><h4 lang="en">Next</h4><h4 lang="fr">La suite</h4><p lang="en">A personal version 2 with an ESP32, Wi-Fi and a phone app.</p><p lang="fr">Une version 2 personnelle avec un ESP32, le Wi-Fi et une appli.</p></div>
+  </div>
+  <div class="gallery"><figure class="wide"><img src="img/aera-front.jpg" alt="The front: engraved dials and lit symbols" loading="lazy"><figcaption><span lang="en">The front: engraved dials and lit symbols</span><span lang="fr">La façade : cadrans gravés et motifs éclairés</span></figcaption></figure><figure class="diag"><img src="img/aera-parts.jpg" alt="Feet, needles and sensor clamp, printed" loading="lazy"><figcaption><span lang="en">Feet, needles and sensor clamp, printed</span><span lang="fr">Pieds, aiguilles et bride du capteur, imprimés</span></figcaption></figure><figure class="wide"><img src="img/aera-exploded.jpg" alt="Exploded view: board, regulator, sensors under the cover" loading="lazy"><figcaption><span lang="en">Exploded view: board, regulator, sensors under the cover</span><span lang="fr">Vue éclatée : carte, régulateur et capteurs sous le capot</span></figcaption></figure><figure class="full"><img src="img/aera-section.jpg" alt="Check section through the three servos" loading="lazy"><figcaption><span lang="en">Check section through the three servos</span><span lang="fr">Coupe de vérification au niveau des trois servos</span></figcaption></figure></div>
+  <h3 class="sub" style="margin-top:96px"><span lang="en">The real station</span><span lang="fr">La vraie station</span></h3>
+  <div class="gallery" style="margin-top:0">
+    <figure><div class="ph-slot"><div><b lang="en">Project in progress</b><b lang="fr">Projet en cours</b><span lang="en">Photo of the printed parts</span><span lang="fr">Photo des pièces imprimées</span></div></div></figure>
+    <figure><div class="ph-slot"><div><b lang="en">Project in progress</b><b lang="fr">Projet en cours</b><span lang="en">Photo of the assembled case</span><span lang="fr">Photo du boîtier assemblé</span></div></div></figure>
+    <figure><div class="ph-slot"><div><b lang="en">Project in progress</b><b lang="fr">Projet en cours</b><span lang="en">The station working, after the demo</span><span lang="fr">La station en marche, après la démo</span></div></div></figure>
+  </div>
+  <div class="next"><span class="small" lang="en">Next project</span><span class="small" lang="fr">Projet suivant</span><a href="#testlab"><span lang="en">Aircraft testing →</span><span lang="fr">Essais avion →</span></a></div>
+</section>
+
+<!-- ======================= CAREER ======================= -->
+<section class="page gut" id="career" data-en="Career plan" data-fr="Projet pro">
+  <h2 class="ptitle"><span lang="en">Career plan</span><span lang="fr">Projet pro</span></h2>
+  <p class="lead" lang="en" style="margin-bottom:64px">Three paths for 2028 to 2031, all leading to the energy transition. I have chosen plan A.</p>
+  <p class="lead" lang="fr" style="margin-bottom:64px">Trois chemins pour 2028 à 2031, tous vers la transition énergétique. J’ai choisi le plan A.</p>
+  <div class="plans">
+    <article class="plan pick">
+      <span class="ab">A</span>
+      <div><span class="tag" lang="en">My choice</span><span class="tag" lang="fr">Mon choix</span><h3 lang="en">Energy-transition engineer</h3><h3 lang="fr">Ingénieur de la transition énergétique</h3></div>
+      <div><p lang="en">Renewables, grids and storage, on the expert track; management later, only if I choose it.</p><p lang="fr">Renouvelables, réseaux et stockage, en filière expert ; le management plus tard, seulement si je le choisis.</p>
+        <p class="why" lang="en">It builds on my photovoltaic design year at EQUANS and on the Eco-Energy track, keeps my technical core and has the most impact.</p><p class="why" lang="fr">Il s’appuie sur mon année au bureau d’études PV chez EQUANS et sur le parcours Éco-Énergie, garde mon cœur technique et a le plus d’impact.</p>
+        <p class="drv" lang="en">Driver: RED III, Directive (EU) 2023/2413, at least 42.5 % renewables in EU energy by 2030.</p><p class="drv" lang="fr">Moteur : RED III, directive (UE) 2023/2413, au moins 42,5 % de renouvelables dans l’énergie de l’UE en 2030.</p></div>
+    </article>
+    <article class="plan">
+      <span class="ab">B</span>
+      <div><span class="tag" lang="en">Continuity</span><span class="tag" lang="fr">Continuité</span><h3 lang="en">Decarbonised aviation</h3><h3 lang="fr">Aviation décarbonée</h3></div>
+      <div><p lang="en">Hydrogen and electric propulsion, at an aircraft manufacturer or a research body such as ONERA or IRT Saint Exupéry.</p><p lang="fr">Propulsion hydrogène et électrique, chez un avionneur ou un organisme de recherche comme l’ONERA ou l’IRT Saint Exupéry.</p>
+        <p class="drv" lang="en">Driver: ReFuelEU Aviation, Regulation (EU) 2023/2405, 6 % sustainable fuels in 2030 and 70 % in 2050.</p><p class="drv" lang="fr">Moteur : ReFuelEU Aviation, règlement (UE) 2023/2405, 6 % de carburants durables en 2030 et 70 % en 2050.</p></div>
+    </article>
+    <article class="plan">
+      <span class="ab">C</span>
+      <div><span class="tag" lang="en">Openness</span><span class="tag" lang="fr">Ouverture</span><h3 lang="en">Engineer abroad</h3><h3 lang="fr">Ingénieur à l’étranger</h3></div>
+      <div><p lang="en">Energy projects outside France, as a VIE or with an NGO such as Engineers Without Borders: travel and engineering together.</p><p lang="fr">Projets énergie hors de France, en VIE ou avec une ONG comme Ingénieurs sans frontières : le voyage et l’ingénierie ensemble.</p></div>
+    </article>
+  </div>
+
+  <h3 class="sub"><span lang="en">What drives me</span><span lang="fr">Ce qui me guide</span></h3>
+  <div class="values">
+    <div><b lang="en">Teamwork</b><b lang="fr">Équipe</b><span lang="en">Tests are a team sport</span><span lang="fr">Un essai se fait en équipe</span></div>
+    <div><b lang="en">Freedom</b><b lang="fr">Liberté</b><span lang="en">Room to try new ideas</span><span lang="fr">De la place pour essayer</span></div>
+    <div><b lang="en">Autonomy</b><b lang="fr">Autonomie</b><span lang="en">Learned on the shop floor</span><span lang="fr">Apprise en atelier</span></div>
+    <div><b lang="en">Curiosity</b><b lang="fr">Curiosité</b><span lang="en">Understanding how it works</span><span lang="fr">Comprendre comment ça marche</span></div>
+  </div>
+  <p class="small" style="margin-top:28px" lang="en">Personality: ISFP-T, “Adventurer” (16Personalities test, October 2026).</p><p class="small" style="margin-top:28px" lang="fr">Personnalité : ISFP-T, « Aventurier » (test 16Personalities, octobre 2026).</p>
+  <div class="adventure">
+    <figure><img src="img/photo-iguazu.jpg" alt="Lukas smiling in front of large waterfalls, during a trip" width="1600" height="1200" loading="lazy"><figcaption lang="en">Off the clock, on a trip</figcaption><figcaption lang="fr">En dehors du travail, en voyage</figcaption></figure>
+    <div class="route"><span class="tag" lang="en">Adventurer, also off the clock</span><span class="tag" lang="fr">Aventurier, aussi en dehors du travail</span><p lang="en" style="margin-top:8px">Travelling and discovering new places is how I recharge. It is also why a mobility step abroad matters to me, and why plan C is about working abroad.</p><p lang="fr" style="margin-top:8px">Voyager et découvrir de nouveaux endroits, c’est comme ça que je recharge les batteries. C’est aussi pour ça que la mobilité à l’étranger compte pour moi, et que mon plan C est de travailler à l’étranger.</p></div>
+  </div>
+  <div class="two" style="margin-top:44px">
+    <div class="route"><span class="tag" lang="en">A strength, with proof</span><span class="tag" lang="fr">Une force, avec une preuve</span><p lang="en" style="margin-top:8px">When a task repeats, I build the tool. At SMEE, a jig to assemble 16 chassis in series. At EQUANS, a fuse-justification tool accepted by the inspection bodies.</p><p lang="fr" style="margin-top:8px">Quand une tâche se répète, je construis l’outil. Chez SMEE, un gabarit pour monter 16 châssis en série. Chez EQUANS, un outil de justification des fusibles accepté par les bureaux de contrôle.</p></div>
+    <div class="route"><span class="tag" lang="en">What I work on</span><span class="tag" lang="fr">Ce que je travaille</span><p lang="en" style="margin-top:8px">The step from a vocational path to engineering theory, in maths especially. I keep a weekly log so that no detail of a test campaign is lost.</p><p lang="fr" style="margin-top:8px">Le passage d’un parcours professionnel à la théorie, surtout en maths. Je tiens un journal hebdomadaire pour ne perdre aucun détail d’une campagne d’essais.</p></div>
+  </div>
+
+  <h3 class="sub"><span lang="en">International mobility, summer 2027</span><span lang="fr">Mobilité internationale, été 2027</span></h3>
+  <p class="big-when"><span lang="en">12 weeks</span><span lang="fr">12 semaines</span><small lang="en">June to August 2027</small><small lang="fr">De juin à août 2027</small></p>
+  <div class="two">
+    <div class="route"><span class="tag" lang="en">First choice, secondment</span><span class="tag" lang="fr">Premier choix, mise à disposition</span><h3>SII Deutschland, Donauwörth</h3><p lang="en">An internal application to my employer’s German subsidiary, for an engineering assignment in southern Germany: technical English, international teams. Cover letter addressed to Mr Salvatore Asciore, Business Sector Manager. Answer pending.</p><p lang="fr">Une candidature interne à la filiale allemande de mon employeur, pour une mission d’ingénierie dans le sud de l’Allemagne : anglais technique, équipes internationales. Lettre adressée à M. Salvatore Asciore, Business Sector Manager. Réponse en attente.</p></div>
+    <div class="route"><span class="tag" lang="en">Back-up, contract suspended</span><span class="tag" lang="fr">Solution de repli, contrat suspendu</span><h3 lang="en">WWOOF in Norway</h3><h3 lang="fr">WWOOF en Norvège</h3><p lang="en">Volunteering on organic farms: sustainable farming, a country seen through its nature, a direct contribution to the planet.</p><p lang="fr">Bénévolat dans des fermes biologiques : agriculture durable, un pays découvert par sa nature, une contribution directe à la planète.</p></div>
+  </div>
+  <div class="two" style="margin-top:32px">
+    <div class="route"><span class="tag" lang="en">Other option</span><span class="tag" lang="fr">Autre option</span><h3 lang="en">SII in the UK or Canada</h3><h3 lang="fr">SII au Royaume-Uni ou au Canada</h3><p lang="en">The UK subsidiary shares its available missions in January; Canada if the missions and my budget allow it.</p><p lang="fr">La filiale britannique communique ses missions en janvier ; le Canada si les missions et mon budget le permettent.</p></div>
+    <div></div>
+  </div>
+
+  <h3 class="sub" data-anchor="career-target"><span lang="en">KOMPASS target sheet</span><span lang="fr">Fiche cible KOMPASS</span></h3>
+  <table class="target">
+    <tr><th lang="en">Company</th><th lang="fr">Entreprise</th><td>SII Deutschland GmbH<small lang="en">German limited company (GmbH), commercial register HRB 753728, Stuttgart</small><small lang="fr">Société à responsabilité limitée de droit allemand (GmbH), registre du commerce HRB 753728, Stuttgart</small></td></tr>
+    <tr><th lang="en">Country / city</th><th lang="fr">Pays / ville</th><td lang="en">Germany. Head office in Schwäbisch Hall (Baden-Württemberg); my target is the Donauwörth site (Bavaria)</td><td lang="fr">Allemagne. Siège à Schwäbisch Hall (Bade-Wurtemberg) ; ma cible est le site de Donauwörth (Bavière)</td></tr>
+    <tr><th lang="en">Activity (code)</th><th lang="fr">Activité (code)</th><td lang="en">NACE 64 (WZ 2008), listed as “financial services”<small>Limit of the source: the KOMPASS profile itself describes digital, engineering and manufacturing services, so the code probably reflects a holding role. To check in the German commercial register.</small></td><td lang="fr">NACE 64 (WZ 2008), classée « services financiers »<small>Limite de la source : la description KOMPASS parle de services numériques, d’ingénierie et de production ; le code reflète sans doute un rôle de holding. À vérifier au registre du commerce allemand.</small></td></tr>
+    <tr><th lang="en">Staff / turnover</th><th lang="fr">Effectif / CA</th><td lang="en">448 employees (250 to 499 band) · turnover €50 to 100 M (2024)</td><td lang="fr">448 salariés (tranche 250 à 499) · chiffre d’affaires de 50 à 100 M€ (2024)</td></tr>
+    <tr><th lang="en">Group / subsidiary?</th><th lang="fr">Groupe / filiale ?</th><td lang="en">Yes: a subsidiary of the SII group, my employer (SII Group Germany)</td><td lang="fr">Oui : filiale du groupe SII, mon employeur (SII Group Germany)</td></tr>
+    <tr><th lang="en">Link to my specialty</th><th lang="fr">Lien avec ma spécialité</th><td lang="en">Electrical engineering and testing for aerospace</td><td lang="fr">Ingénierie électrique et essais pour l’aéronautique</td></tr>
+    <tr><th lang="en">Source + date</th><th lang="fr">Source + date</th><td lang="en">KOMPASS EasyBusiness (via BIBLIO’TECH), 26 November 2026</td><td lang="fr">KOMPASS EasyBusiness (via BIBLIO’TECH), 26 novembre 2026</td></tr>
+  </table>
+  <p class="small" style="margin-top:28px" lang="en">Five keywords from its profile, which I reuse in my CV:</p><p class="small" style="margin-top:28px" lang="fr">Cinq mots-clés tirés de son profil, que je reprends dans mon CV :</p>
+  <ul class="kw"><li>engineering services</li><li>digital services</li><li>manufacturing services</li><li>customized solutions</li><li>innovation-driven</li></ul>
+  <p class="small" style="margin-top:28px" lang="en">Funding: a possible OPCO grant, to be confirmed with SII’s HR department. Application file on the CEP page.</p>
+  <p class="small" style="margin-top:28px" lang="fr">Financement : une aide OPCO possible, à confirmer avec les RH de SII. Dossier de candidature sur la page CEP.</p>
+
+  <p class="small" style="margin-top:56px" lang="en">My press review on the zero-CO₂ hydrogen aircraft is on its own page. <a class="inl" href="#press">Read the press review</a></p>
+  <p class="small" style="margin-top:56px" lang="fr">Ma revue de presse sur l’avion à hydrogène zéro CO₂ a sa propre page. <a class="inl" href="#press">Voir la revue de presse</a></p>
+</section>
+
+<!-- ======================= PRESS REVIEW ======================= -->
+<section class="page gut" id="press" data-en="Press review" data-fr="Revue de presse">
+  <h2 class="ptitle"><span lang="en">Press review</span><span lang="fr">Revue de presse</span></h2>
+  <p class="lead" lang="en" style="margin-bottom:24px">The zero-CO₂ hydrogen aircraft: five sources, two academic, two from the press and one of my choice, for the CAM course at ENSEEIHT.</p>
+  <p class="lead" lang="fr" style="margin-bottom:24px">L’avion à hydrogène zéro CO₂ : cinq sources, deux académiques, deux de presse et une au choix, pour le cours CAM de l’ENSEEIHT.</p>
+  <h3 class="sub"><span lang="en">The five sources</span><span lang="fr">Les cinq sources</span></h3>
+  <ol class="refs">
+    <li><span><a class="inl" href="https://hal.science/hal-04237360v1/file/Delbecq_14323.pdf" target="_blank" rel="noopener">Delbecq S. et al., “Sustainable aviation in the context of the Paris Agreement: a review of prospective scenarios and their technological mitigation levers”</a></span><span class="src">Progress in Aerospace Sciences, 2023 · <a class="inl" href="https://doi.org/10.1016/j.paerosci.2023.100920" target="_blank" rel="noopener">DOI</a></span></li>
+    <li><span><a class="inl" href="https://www.eca.europa.eu/ECAPublications/SR-2024-11/SR-2024-11_FR.pdf" target="_blank" rel="noopener">European Court of Auditors, Special report 11/2024, “The EU’s industrial policy on renewable hydrogen”</a></span><span class="src">17 July 2024</span></li>
+    <li><span><a class="inl" href="https://lenergeek.com/2026/07/10/airbus-mtu-pile-combustible-aviation/" target="_blank" rel="noopener">Bonnefoy C., “Airbus et MTU misent sur la pile à combustible pour décarboner l’aviation”</a></span><span class="src">L’EnerGeek, 10 July 2026</span></li>
+    <li><span><a class="inl" href="https://deingenieur.nl/artikelen/neem-afscheid-van-oude-brandstoffen" target="_blank" rel="noopener">Dijk P., “Neem afscheid van oude brandstoffen”, interview with Bertrand Piccard</a></span><span class="src">De Ingenieur, 7 October 2026</span></li>
+    <li><span><a class="inl" href="https://actu.fr/planete/ecomobilite/les-bus-a-hydrogene-du-gaspillage-d-argent-public-apres-les-grandes-promesses-ces-villes-francaises-dechantent_64838962.html" target="_blank" rel="noopener">Lebossé V., “Les bus à hydrogène, ‘du gaspillage d’argent public’ ?”</a></span><span class="src">actu.fr, 29 September 2026</span></li>
+  </ol>
+  <h3 class="sub"><span lang="en">My press review</span><span lang="fr">Ma revue de presse</span></h3>
+  <a class="rdp-preview" href="press/RDP_tableau_Lukas_Sanchez.pdf" target="_blank" rel="noopener"><img src="press/RDP_tableau_preview.jpg" alt="My handwritten press review table, graded 17 out of 20" width="1400" height="992" loading="lazy"></a>
+  <p class="small" lang="en">My handwritten analysis table, with the teacher’s comments: graded 17/20. Click to open it in full size.</p><p class="small" lang="fr">Mon tableau d’analyse manuscrit, avec les annotations de la professeure : noté 17/20. Cliquer pour l’ouvrir en grand.</p>
+  <h3 class="sub"><span lang="en">Documents</span><span lang="fr">Documents</span></h3>
+  <div class="docs">
+    <div class="doc"><h3 lang="en">Press review table</h3><h3 lang="fr">Tableau de la revue de presse</h3><p lang="en">Handwritten, graded 17/20 (PDF)</p><p lang="fr">Manuscrit, noté 17/20 (PDF)</p><a class="st" href="press/RDP_tableau_Lukas_Sanchez.pdf" target="_blank" rel="noopener" lang="en">Open</a><a class="st" href="press/RDP_tableau_Lukas_Sanchez.pdf" target="_blank" rel="noopener" lang="fr">Ouvrir</a></div>
+    <div class="doc"><h3 lang="en">Corpus and references</h3><h3 lang="fr">Corpus et références</h3><p lang="en">Cover page of my corpus, with the full references (PDF)</p><p lang="fr">Page de garde de mon corpus, avec les références complètes (PDF)</p><a class="st" href="press/RDP_corpus_references_Lukas_Sanchez.pdf" target="_blank" rel="noopener" lang="en">Open</a><a class="st" href="press/RDP_corpus_references_Lukas_Sanchez.pdf" target="_blank" rel="noopener" lang="fr">Ouvrir</a></div>
+  </div>
+  <h3 class="sub"><span lang="en">Source documents</span><span lang="fr">Documents sources</span></h3>
+  <p class="small" style="margin-bottom:22px" lang="en">The articles themselves are protected: links to the original publishers, in the order of my press review.</p><p class="small" style="margin-bottom:22px" lang="fr">Les articles sont protégés : liens vers les éditeurs d’origine, dans l’ordre de ma revue de presse.</p>
+  <ol class="links-list">
+    <li><span>01</span><span><span lang="en">Delbecq et al. (2023), review, open-access version on HAL</span><span lang="fr">Delbecq et al. (2023), revue de littérature, version ouverte sur HAL</span></span><a href="https://hal.science/hal-04237360v1/file/Delbecq_14323.pdf" target="_blank" rel="noopener"><span lang="en">Open</span><span lang="fr">Ouvrir</span></a></li>
+    <li><span>02</span><span><span lang="en">European Court of Auditors, special report 11/2024</span><span lang="fr">Cour des comptes européenne, rapport spécial 11/2024</span></span><a href="https://www.eca.europa.eu/ECAPublications/SR-2024-11/SR-2024-11_FR.pdf" target="_blank" rel="noopener"><span lang="en">Open</span><span lang="fr">Ouvrir</span></a></li>
+    <li><span>03</span><span><span lang="en">Bonnefoy C., L’EnerGeek, 10 July 2026</span><span lang="fr">Bonnefoy C., L’EnerGeek, 10 juillet 2026</span></span><a href="https://lenergeek.com/2026/07/10/airbus-mtu-pile-combustible-aviation/" target="_blank" rel="noopener"><span lang="en">Open</span><span lang="fr">Ouvrir</span></a></li>
+    <li><span>04</span><span><span lang="en">Dijk P., De Ingenieur, 7 October 2026</span><span lang="fr">Dijk P., De Ingenieur, 7 octobre 2026</span></span><a href="https://deingenieur.nl/artikelen/neem-afscheid-van-oude-brandstoffen" target="_blank" rel="noopener"><span lang="en">Open</span><span lang="fr">Ouvrir</span></a></li>
+    <li><span>05</span><span><span lang="en">Lebossé V., actu.fr, 29 September 2026</span><span lang="fr">Lebossé V., actu.fr, 29 septembre 2026</span></span><a href="https://actu.fr/planete/ecomobilite/les-bus-a-hydrogene-du-gaspillage-d-argent-public-apres-les-grandes-promesses-ces-villes-francaises-dechantent_64838962.html" target="_blank" rel="noopener"><span lang="en">Open</span><span lang="fr">Ouvrir</span></a></li>
+  </ol>
+</section>
+
+<!-- ======================= CEP ======================= -->
+<section class="page gut" id="cep" data-en="CEP" data-fr="CEP">
+  <h2 class="ptitle">CEP</h2>
+  <p class="lead" lang="en" style="margin-bottom:24px">Career Evolution Plan: everything for the oral assessment of Tuesday 1 December 2026, ENSEEIHT M1 FISA.</p>
+  <p class="lead" lang="fr" style="margin-bottom:24px">Plan d’évolution de carrière : tout pour l’évaluation orale du mardi 1er décembre 2026, ENSEEIHT M1 FISA.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#cep-poster" data-scroll="cep-poster"><span lang="en">Poster</span><span lang="fr">Poster</span></a>
+    <a href="#cep-slides" data-scroll="cep-slides"><span lang="en">Presentation</span><span lang="fr">Présentation</span></a>
+    <a href="#cep-application" data-scroll="cep-application"><span lang="en">Mobility application</span><span lang="fr">Candidature mobilité</span></a>
+    <a href="#cep-more" data-scroll="cep-more"><span lang="en">Other documents</span><span lang="fr">Autres documents</span></a>
+  </nav>
+
+  <h3 class="sub" id="cep-poster-h" data-anchor="cep-poster"><span lang="en">Poster</span><span lang="fr">Poster</span></h3>
+  <img class="poster-img" src="cep/poster.jpg" alt="Career evolution plan poster: path from the Baccalauréat professionnel MELEC in 2022 to the engineering degree in 2028, mobility in summer 2027, Eco-Energy track, plans A, B and C" width="1920" height="1080" loading="lazy">
+
+  <h3 class="sub" data-anchor="cep-slides"><span lang="en">Presentation, 5 slides</span><span lang="fr">Présentation, 5 slides</span></h3>
+  <div class="viewer" id="viewer">
+    <figure class="stage"><img id="slide-img" src="cep/slide-1.jpg" alt="Slide 1 of 5: me and my company" width="1920" height="1080"></figure>
+    <div class="vbar">
+      <button type="button" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+      <span id="count" class="count">1 / 5</span>
+      <button type="button" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+      <span class="vtitle" id="vtitle">Me and my company</span>
+    </div>
+    <div class="thumbs" role="tablist" aria-label="Slides">
+      <button type="button" role="tab" aria-selected="true" data-i="0"><img src="cep/slide-1.jpg" alt="" loading="lazy"><span>1</span></button>
+      <button type="button" role="tab" aria-selected="false" data-i="1"><img src="cep/slide-2.jpg" alt="" loading="lazy"><span>2</span></button>
+      <button type="button" role="tab" aria-selected="false" data-i="2"><img src="cep/slide-3.jpg" alt="" loading="lazy"><span>3</span></button>
+      <button type="button" role="tab" aria-selected="false" data-i="3"><img src="cep/slide-4.jpg" alt="" loading="lazy"><span>4</span></button>
+      <button type="button" role="tab" aria-selected="false" data-i="4"><img src="cep/slide-5.jpg" alt="" loading="lazy"><span>5</span></button>
+    </div>
+    <p class="small" style="margin-top:16px" lang="en">In English, five slides: me and my company, company figures, macro and micro environment, career plan poster, bibliography. <a class="inl" href="cep/Lukas_Sanchez_CEP_slides.pdf" target="_blank">Open the slides (PDF)</a></p>
+    <p class="small" style="margin-top:16px" lang="fr">En anglais, cinq slides : moi et mon entreprise, chiffres de l’entreprise, environnement macro et micro, poster du plan de carrière, bibliographie. <a class="inl" href="cep/Lukas_Sanchez_CEP_slides.pdf" target="_blank">Ouvrir les slides (PDF)</a></p>
+  </div>
+
+  <h3 class="sub" data-anchor="cep-application"><span lang="en">Mobility application</span><span lang="fr">Candidature de mobilité</span></h3>
+  <p class="small" style="margin-bottom:22px" lang="en">Summer 2027, first choice: SII Deutschland in Donauwörth, southern Germany, an internal application. CV and cover letter in English and French, tailored to this target. <a class="inl" href="#career-target">See my KOMPASS target sheet</a></p>
+  <p class="small" style="margin-bottom:22px" lang="fr">Été 2027, premier choix : SII Deutschland à Donauwörth, dans le sud de l’Allemagne, en candidature interne. CV et lettre de motivation en anglais et en français, adaptés à cette cible. <a class="inl" href="#career-target">Voir ma fiche cible KOMPASS</a></p>
+  <div class="apps">
+    <div class="app"><a class="sheet-link" href="cv/CV_EN_Lukas_Sanchez.pdf" target="_blank" rel="noopener"><div class="sheet-ph"><img src="cv/thumb_CV_EN_Lukas_Sanchez.jpg" alt="" loading="lazy"><em>EN</em></div></a><h4 lang="en">CV, English</h4><h4 lang="fr">CV, anglais</h4><a class="st" href="cv/CV_EN_Lukas_Sanchez.pdf" download lang="en">Download (PDF)</a><a class="st" href="cv/CV_EN_Lukas_Sanchez.pdf" download lang="fr">Télécharger (PDF)</a></div>
+    <div class="app"><a class="sheet-link" href="cv/CV_FR_Lukas_Sanchez.pdf" target="_blank" rel="noopener"><div class="sheet-ph"><img src="cv/thumb_CV_FR_Lukas_Sanchez.jpg" alt="" loading="lazy"><em>FR</em></div></a><h4 lang="en">CV, French</h4><h4 lang="fr">CV, français</h4><a class="st" href="cv/CV_FR_Lukas_Sanchez.pdf" download lang="en">Download (PDF)</a><a class="st" href="cv/CV_FR_Lukas_Sanchez.pdf" download lang="fr">Télécharger (PDF)</a></div>
+    <div class="app"><a class="sheet-link" href="cv/Cover_letter_EN_Lukas_Sanchez.pdf" target="_blank" rel="noopener"><div class="sheet-ph"><img src="cv/thumb_Cover_letter_EN_Lukas_Sanchez.jpg" alt="" loading="lazy"><em>EN</em></div></a><h4 lang="en">Cover letter, English</h4><h4 lang="fr">Lettre de motivation, anglais</h4><a class="st" href="cv/Cover_letter_EN_Lukas_Sanchez.pdf" download lang="en">Download (PDF)</a><a class="st" href="cv/Cover_letter_EN_Lukas_Sanchez.pdf" download lang="fr">Télécharger (PDF)</a></div>
+    <div class="app"><a class="sheet-link" href="cv/Lettre_FR_Lukas_Sanchez.pdf" target="_blank" rel="noopener"><div class="sheet-ph"><img src="cv/thumb_Lettre_FR_Lukas_Sanchez.jpg" alt="" loading="lazy"><em>FR</em></div></a><h4 lang="en">Cover letter, French</h4><h4 lang="fr">Lettre de motivation, français</h4><a class="st" href="cv/Lettre_FR_Lukas_Sanchez.pdf" download lang="en">Download (PDF)</a><a class="st" href="cv/Lettre_FR_Lukas_Sanchez.pdf" download lang="fr">Télécharger (PDF)</a></div>
+  </div>
+
+  <h3 class="sub" data-anchor="cep-more"><span lang="en">Other documents</span><span lang="fr">Autres documents</span></h3>
+  <div class="docs">
+    <div class="doc"><h3>LinkedIn</h3><p lang="en">Up to date with my career plan</p><p lang="fr">À jour avec mon projet pro</p><a class="st" href="https://www.linkedin.com/in/lukas-sanchez-759689263" target="_blank" rel="noopener" lang="en">Open</a><a class="st" href="https://www.linkedin.com/in/lukas-sanchez-759689263" target="_blank" rel="noopener" lang="fr">Ouvrir</a></div>
+    <div class="doc"><h3 lang="en">KOMPASS target sheet</h3><h3 lang="fr">Fiche cible KOMPASS</h3><p lang="en">SII Deutschland, my mobility target, with sources</p><p lang="fr">SII Deutschland, ma cible de mobilité, avec sources</p><a class="st" href="#career-target" lang="en">Open</a><a class="st" href="#career-target" lang="fr">Ouvrir</a></div>
+    <div class="doc"><h3 lang="en">Press review</h3><h3 lang="fr">Revue de presse</h3><p lang="en">Five sources on hydrogen aircraft, graded 17/20</p><p lang="fr">Cinq sources sur l’avion à hydrogène, notée 17/20</p><a class="st" href="#press" lang="en">Open</a><a class="st" href="#press" lang="fr">Ouvrir</a></div>
+  </div>
+</section>
+
+<!-- ======================= CONTACT ======================= -->
+<section class="page gut" id="contact" data-en="Contact" data-fr="Contact">
+  <h2 class="ptitle"><span lang="en">Let’s talk</span><span lang="fr">Parlons-en</span></h2>
+  <p class="small" lang="en">Write to me</p><p class="small" lang="fr">Écrivez-moi</p>
+  <a class="mail" href="mailto:lukas.sanchez0509@gmail.com">lukas.sanchez0509@gmail.com</a>
+  <p style="margin:-40px 0 56px"><a class="btn-line" href="cv/CV_EN_Lukas_Sanchez.pdf" download lang="en">Download my CV (PDF)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></a><a class="btn-line" href="cv/CV_FR_Lukas_Sanchez.pdf" download lang="fr">Télécharger mon CV (PDF)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg></a></p>
+  <div class="contacts">
+    <div><span lang="en">Phone</span><span lang="fr">Téléphone</span><b>+33 6 14 26 36 71</b></div>
+    <div><span lang="en">School email</span><span lang="fr">E-mail école</span><b>lukas.sanchez@etu.toulouse-inp.fr</b></div>
+    <div><span>LinkedIn</span><b><a class="inl" href="https://www.linkedin.com/in/lukas-sanchez-759689263" target="_blank" rel="noopener">lukas-sanchez-759689263</a></b></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="gut"><span>© 2026 Lukas Sanchez</span><span lang="en">ENSEEIHT, Toulouse INP · Updated 26 November 2026</span><span lang="fr">ENSEEIHT, Toulouse INP · Mis à jour le 26 novembre 2026</span></footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* clock, Paris time */
+  var clock = document.getElementById('clock');
+  function tick() { try { clock.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); } catch (e) {} }
+  tick(); setInterval(tick, 20000);
+
+  /* chart */
+  function chart(lang) {
+    var W = 760, H = 380, L = 64, R = 24, T = 24, B = 54;
+    function x(v) { return L + (v - 2019) / (2028.6 - 2019) * (W - L - R); }
+    function y(l) { return T + (7.5 - l) / (7.5 - 3.3) * (H - T - B); }
+    var now = 2026.88;
+    var st = [[2022.5, 4, 'Bac pro'], [2024.5, 5, 'BTS'], [2025.6, 6, lang === 'fr' ? 'Licence' : 'Bachelor'], [2028.5, 7, lang === 'fr' ? 'Ingénieur' : 'Engineer']];
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+    for (var l = 4; l <= 7; l++) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(l) + '" y2="' + y(l) + '" stroke="#DEDED9"/>';
+      s += '<text x="0" y="' + (y(l) + 5) + '" font-family="Instrument Sans, Arial" font-size="14" fill="#6A6E75">' + (lang === 'fr' ? 'Niv. ' : 'Level ') + l + '</text>';
+    }
+    [2019, 2022, 2025, 2028].forEach(function (v) { s += '<text x="' + x(v) + '" y="' + (H - 16) + '" text-anchor="middle" font-family="Instrument Sans, Arial" font-size="14" fill="#6A6E75">' + v + '</text>'; });
+    var d = 'M' + x(2019) + ' ' + y(3.5), lv = 3.5, f = '';
+    st.forEach(function (p) {
+      if (p[0] < now) { d += ' H' + x(p[0]) + ' V' + y(p[1]); lv = p[1]; }
+    });
+    d += ' H' + x(now);
+    f = 'M' + x(now) + ' ' + y(lv) + ' H' + x(2028.5) + ' V' + y(7);
+    s += '<path class="draw" d="' + d + '" fill="none" stroke="#2B47F5" stroke-width="5" stroke-linejoin="miter"/>';
+    s += '<path d="' + f + '" fill="none" stroke="#2B47F5" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
+    s += '<line x1="' + x(now) + '" x2="' + x(now) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#101114" stroke-width="1"/>';
+    s += '<text x="' + (x(now) - 8) + '" y="' + (H - B - 10) + '" text-anchor="end" font-family="Instrument Sans, Arial" font-size="14" fill="#101114">' + (lang === 'fr' ? 'Aujourd’hui' : 'Today') + '</text>';
+    st.forEach(function (p) {
+      var fut = p[0] > now;
+      s += '<circle cx="' + x(p[0]) + '" cy="' + y(p[1]) + '" r="7" fill="' + (fut ? '#F6F6F4' : '#2B47F5') + '" stroke="#2B47F5" stroke-width="3"/>';
+      s += '<text x="' + (x(p[0]) + (fut ? -14 : 12)) + '" y="' + (y(p[1]) - 14) + '" text-anchor="' + (fut ? 'end' : 'start') + '" font-family="Bricolage Grotesque, Arial" font-weight="700" font-size="22" fill="#101114">' + p[2] + '</text>';
+    });
+    return s + '</svg>';
+  }
+  var chartBox = document.getElementById('chart');
+
+  /* language */
+  function setLang(l) {
+    root.setAttribute('data-lang', l); root.setAttribute('lang', l);
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === l); });
+    chartBox.innerHTML = chart(l);
+    try { localStorage.setItem('ls-lang', l); } catch (e) {}
+  }
+  var saved = 'en'; try { saved = localStorage.getItem('ls-lang') || 'en'; } catch (e) {}
+  setLang(saved === 'fr' ? 'fr' : 'en');
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.l); }); });
+
+  /* menu */
+  var btn = document.getElementById('menu-btn');
+  function menu(open) { document.body.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open); }
+  btn.addEventListener('click', function () { menu(!document.body.classList.contains('menu-open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+
+  /* pages + curtain */
+  var pages = [].slice.call(document.querySelectorAll('.page'));
+  var navLinks = [].slice.call(document.querySelectorAll('.overlay nav a'));
+  var curtain = document.querySelector('.curtain'), label = document.getElementById('curtain-label');
+  var current = null;
+  var alias = { documents: 'cep', 'cep-poster': 'cep', 'cep-slides': 'cep', 'cep-application': 'cep', 'cep-more': 'cep', 'career-target': 'career' };
+  function find(id) { id = alias[id] || id; for (var i = 0; i < pages.length; i++) if (pages[i].id === id) return pages[i]; return pages[0]; }
+  function show(p) {
+    pages.forEach(function (x) { x.classList.toggle('on', x === p); });
+    var top = ['testlab', 'fuses', 'genset', 'sotecflu', 'smee', 'aera'].indexOf(p.id) > -1 ? 'projects' : p.id;
+    navLinks.forEach(function (a) { if (a.getAttribute('href') === '#' + top) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0); current = p;
+  }
+  function go(id) {
+    var p = find(id);
+    if (p === current) { menu(false); return; }
+    if (reduce || !curtain.animate || !current) { show(p); menu(false); return; }
+    label.textContent = p.dataset[root.getAttribute('data-lang')] || '';
+    curtain.style.visibility = 'visible';
+    var a = curtain.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 520, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () {
+      show(p); menu(false);
+      setTimeout(function () {
+        var b = curtain.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+        b.onfinish = function () { curtain.style.visibility = 'hidden'; };
+      }, 160);
+    };
+  }
+  function anchor(id) { var el = document.querySelector('[data-anchor="' + id + '"]'); if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.slice(1);
+    if (alias[h] && current && current.id === alias[h]) { anchor(h); return; }
+    go(h);
+    if (alias[h]) setTimeout(function () { anchor(h); }, reduce ? 0 : 900);
+  });
+
+  /* slide viewer */
+  var titles = { en: ['Me and my company', 'Company figures', 'Macro and micro environment', 'Career evolution plan', 'Bibliography'],
+                 fr: ['Moi et mon entreprise', 'Chiffres de l’entreprise', 'Environnement macro et micro', 'Plan d’évolution de carrière', 'Bibliographie'] };
+  var si = 0, img = document.getElementById('slide-img'), count = document.getElementById('count'), vt = document.getElementById('vtitle');
+  var thumbs = [].slice.call(document.querySelectorAll('.thumbs button'));
+  function slide(i) {
+    si = (i + 5) % 5; var l = root.getAttribute('data-lang');
+    img.style.opacity = 0;
+    setTimeout(function () { img.src = 'cep/slide-' + (si + 1) + '.jpg'; img.alt = 'Slide ' + (si + 1) + ' of 5: ' + titles.en[si]; img.style.opacity = 1; }, reduce ? 0 : 150);
+    count.textContent = (si + 1) + ' / 5'; vt.textContent = titles[l][si];
+    thumbs.forEach(function (t, k) { t.setAttribute('aria-selected', k === si); });
+  }
+  document.getElementById('prev').addEventListener('click', function () { slide(si - 1); });
+  document.getElementById('next').addEventListener('click', function () { slide(si + 1); });
+  thumbs.forEach(function (t) { t.addEventListener('click', function () { slide(+t.dataset.i); }); });
+  document.addEventListener('keydown', function (e) {
+    if (!current || current.id !== 'cep' || document.body.classList.contains('menu-open')) return;
+    if (e.key === 'ArrowRight') slide(si + 1); if (e.key === 'ArrowLeft') slide(si - 1);
+  });
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { vt.textContent = titles[b.dataset.l][si]; }); });
+
+  /* report readers: pages shown as images, no download button */
+  document.querySelectorAll('.report').forEach(function (rep) {
+    var reader = rep.querySelector('.reader'), open = null;
+    rep.querySelectorAll('.rbtns button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (open === b) { reader.hidden = true; reader.innerHTML = ''; open = null; return; }
+        var l = root.getAttribute('data-lang'), n = +b.dataset.n, html = '';
+        html += '<div class="rbar"><span>' + (l === 'fr' ? b.dataset.tFr : b.dataset.tEn) + ' · ' + n + ' pages</span><button type="button">' + (l === 'fr' ? 'Fermer' : 'Close') + '</button></div>';
+        for (var i = 1; i <= n; i++) html += '<img src="' + b.dataset.dir + '/' + (i < 10 ? '0' : '') + i + '.jpg" alt="Page ' + i + '" loading="lazy" draggable="false" width="1100" height="1556">';
+        reader.innerHTML = html; reader.hidden = false; reader.scrollTop = 0; open = b;
+        reader.querySelector('.rbar button').addEventListener('click', function () { reader.hidden = true; reader.innerHTML = ''; open = null; rep.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+        rep.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+    reader.addEventListener('contextmenu', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+  });
+  show(find(location.hash.slice(1)));
+  if (alias[location.hash.slice(1)]) setTimeout(function () { anchor(location.hash.slice(1)); }, 300);
+
+})();
+</script>
+</body>
+</html>
